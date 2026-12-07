@@ -114,7 +114,7 @@ body.mapview #map{background:#f3f4f5}
 .unit{margin-top:8px;font-size:13px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--rule);border-radius:var(--r-md);padding:7px 9px}.unit span{color:var(--mute);font-size:12px}.unit .un{margin-top:3px;line-height:1.4}.unit details{margin-top:4px;font-size:12px;color:var(--mute)}.unit summary{cursor:pointer;color:var(--mute);font-weight:400}
 .pinfo{margin-top:6px;font-size:13px}.pinfo table{width:100%;border-collapse:collapse}.pinfo td{padding:2px 0;border-bottom:1px solid var(--rule);vertical-align:top}.pinfo td:first-child{color:var(--mute);padding-right:10px}.pinfo td:last-child{text-align:right}
 .plbl{background:none;border:0}.plbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px/1.1 var(--sans);color:#ffe3f8;text-shadow:0 0 3px #000,0 0 2px #000;max-width:180px;overflow:hidden;text-overflow:ellipsis}
-.own{margin-top:8px;font-size:13px}.own div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:2px 0}.own span{color:var(--mute);white-space:nowrap;font-size:12px;margin-left:auto}
+.own{font-size:13px}.own div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:2px 0}.own span{color:var(--mute);white-space:nowrap;font-size:12px;margin-left:auto}
 .cardnav .ctitle{flex-basis:100%;font:600 22px/1.15 var(--serif);margin:6px 0 0;text-wrap:balance}.cardnav .ctitle span{font:500 13.5px var(--sans);color:var(--mute)}
 .pp h3{font:600 19px/1.2 var(--serif);margin:0 0 4px}
 .leaflet-popup .pp h3{font-size:17px}
@@ -319,7 +319,7 @@ body.hudon #map .leaflet-right{right:432px}
 .wtip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,4px);white-space:nowrap;font:600 12px var(--sans);background:var(--ink);color:var(--panel);padding:5px 9px;border-radius:var(--r-sm);opacity:0;transition:opacity .15s,transform .2s var(--spring)}
 .wtip b{font-weight:700;color:color-mix(in srgb,var(--water) 40%,var(--panel));margin-left:4px}
 .wsl:hover .wtip,.wsl.act .wtip{opacity:1;transform:translate(-50%,0)}
-.wsl:has(.wdrop[style*="left:0"]) .wtip{left:0}
+.wsl.w0 .wtip{left:-4px;transform:translate(0,4px)}.wsl.w0:hover .wtip,.wsl.w0.act .wtip{transform:translate(0,0)}  /* at the left end the tip runs right so the panel edge doesn't cut it */
 #wr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #wr:focus-visible~.wtrack .wdrop svg{outline:2px solid var(--accent);border-radius:50%}
 #count{padding:8px 18px 6px;border-bottom:1px solid var(--rule);font-size:12.5px}#count b{color:var(--ink)}
@@ -742,14 +742,17 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   /* place names drawn here instead of the Esri places tiles: towns at zoom 13 and out, villages and hamlets from 12
      (skipping one that repeats a town name while that town's label shows) */
   map.createPane('placelbl');map.getPane('placelbl').style.zIndex=432;map.getPane('placelbl').style.pointerEvents='none';
+  /* labels only inside the county (Nic, 2026-12-07): even-odd ray test against the county rings */
+  const CRS=R.county?rings(R.county):[],inCo=c=>{if(!CRS.length)return true;let k=false;const y=c[0],x=c[1];
+    for(const r of CRS)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[0]>y)!==(b[0]>y)&&x<(b[1]-a[1])*(y-a[0])/(b[0]-a[0])+a[1])k=!k}return k};
   const PL=L.layerGroup().addTo(map),TWN=new Set([...(R.towns||[]),...(R.ntowns||[])].map(t=>t.n.toLowerCase()));
-  /* county towns first, then neighbors, then villages; a label that would overlap one already placed is skipped */
+  /* county towns first, then villages; a label that would overlap one already placed is skipped */
   const plz=()=>{const z=map.getZoom(),box=[];PL.clearLayers();
     const put=(c,n,cls,w,h)=>{const p=map.latLngToContainerPoint(c),b=[p.x-w/2-4,p.y-h/2-3,p.x+w/2+4,p.y+h/2+3];
       if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return;box.push(b);
       L.marker(c,{pane:'placelbl',interactive:false,keyboard:false,icon:lab(n,cls)}).addTo(PL)};
-    if(z<=13){for(const t of (R.towns||[]))put(t.c,t.n,'plc town',t.n.length*10.2,14);for(const t of (R.ntowns||[]))put(t.c,t.n,'plc town nb',t.n.length*10.2,14)}
-    if(z>=12)for(const p of (R.places||[]))if(!(z<=13&&TWN.has(p.n.toLowerCase())))put(p.c,p.n,'plc',p.n.length*6.6,13)};
+    if(z<=13){for(const t of (R.towns||[]))put(t.c,t.n,'plc town',t.n.length*10.2,14)}
+    if(z>=12)for(const p of (R.places||[]))if(inCo(p.c)&&!(z<=13&&TWN.has(p.n.toLowerCase())))put(p.c,p.n,'plc',p.n.length*6.6,13)};
   map.on('zoomend',plz);plz();
   for(const t of (R.town_lines||[]))for(const g of t.g){
     L.polyline(g,{renderer:RR,pane:'ctx',color:'#fff',weight:4.5,opacity:.55,interactive:false}).addTo(REFL.towns);
@@ -922,7 +925,7 @@ function flowBlock(d){
 }
 function owners(d){
   const o=OWN[d.rank];if(!o||!o.length)return '';
-  return `<div class="own"><b>Parcel owner${o.length>1?'s (largest overlap first)':''}</b>${o.map(x=>`<div>${esc(x.o)}<span>${x.ac!=null?x.ac+' ac':''}${x.span?' · '+esc(x.span):''}</span></div>`).join('')}</div>`;
+  return `<details class="tw own"><summary>Parcel owner${o.length>1?'s':''}</summary>${o.map(x=>`<div>${esc(x.o)}<span>${x.ac!=null?x.ac+' ac':''}${x.span?' · '+esc(x.span):''}</span></div>`).join('')}</details>`;  /* closed twirldown, largest overlap first (Nic, 2026-12-07) */
 }
 /* bedrock unit popup: what the rock is, how often streams cut gorges in it here, and the state map's own description */
 function unitPopup(code,rate){
@@ -1239,9 +1242,9 @@ const VCOL={real:'#3f9a5c',unsure:'#d9a21b',false:'#c4493d'};
 /* every kind is a circle again (Nic, 2026-12-07); set this back to falls and cascades to bring the droplets back */
 const isDrop=d=>false;
 const radOf=d=>(isDrop(d)?4:4.5)+(isDrop(d)?7:8.5)*Math.sqrt(d.score/MAXS);
-/* county scale (zoom under 13): every dot brand navy with a white edge, size alone shows the score; type colors from 13 */
+/* type colors at every zoom (Nic, 2026-12-07); under zoom 13 a white edge and no rings keep the county view calm */
 const ZC=13,farOut=()=>map.getZoom()<ZC;
-const markStyle=d=>{const v=(REV[idOf(d)]||{}).v,fc=farOut()?'#172340':KIND[d.kind][2];
+const markStyle=d=>{const v=(REV[idOf(d)]||{}).v,fc=KIND[d.kind][2];
   return v==='false'?{color:VCOL.false,weight:1.2,opacity:.7,fillOpacity:.3,fillColor:fc}:farOut()?{color:'#ffffff',weight:1.2,opacity:.95,fillOpacity:.9,fillColor:fc}:{color:'#121516',weight:1.2,opacity:.85,fillOpacity:.92,fillColor:fc}};
 function mark(d){
   if(marks[d.rank])return marks[d.rank];
@@ -1261,8 +1264,8 @@ function verdicts(){if(!lgV)return;lgV.clearLayers();
     /* rings outward from the black edge (1.2 wide on the radius), 1 px apart: the review first, then gold for a guidebook entry */
     const R0=[];if(v==='real'||v==='unsure')R0.push({c:VCOL[v],w:v==='real'?2.4:2,da:v==='unsure'?'3 2.5':null});if(d.known)R0.push({c:'#e0a800',w:2.2,da:null});
     let r=radOf(d)+.6;for(const q of R0){r+=1+q.w/2;lgV.addLayer(L.circleMarker([d.lat,d.lon],{renderer:RCR,pane:'reach',radius:r,color:q.c,weight:q.w,dashArray:q.da,fill:false,interactive:false}));r+=q.w/2}}}
-/* calmer county view: the top 150 at zoom 10 and out, more as you zoom in, all from 13. The selection always shows. */
-const tierLim=()=>{const z=map.getZoom();return z<10.75?100:z<11.75?200:z<12.75?400:Infinity};
+/* every dot that passes the filters shows at every zoom; the selection always shows */
+const tierLim=()=>Infinity;  /* every dot that passes the filters shows at every zoom (Nic, 2026-12-07) */
 /* gorge reaches as lines from zoom 12 (at county scale they are shorter than the dot) */
 /* close in, the line goes thin and dashed so the channel in the lidar or aerial stays visible under it (Nic) */
 function reachZoom(){if(!lgR)return;const z=map.getZoom();if(z<12){map.removeLayer(lgR);return}lgR.addTo(map);
@@ -1382,7 +1385,7 @@ const wLevel=()=>state.flows.has('wet-weather only')?0:state.flows.has('seasonal
 $('flows').innerHTML=`<div class="wtrack"><div class="wfill"></div><span class="wtk" style="left:0"></span><span class="wtk" style="left:50%"></span><span class="wtk" style="left:100%"></span>
   <div class="wdrop"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1.5C12 1.5 3 12.4 3 19a9 9 0 0 0 18 0C21 12.4 12 1.5 12 1.5z"/><path class="hl" d="M8.2 18.5a4 4 0 0 0 2.6 4.6" fill="none"/></svg><span class="wtip"></span></div></div>
   <input type="range" id="wr" min="0" max="2" step="1" value="${wLevel()}" aria-label="Water">`;
-function wslPaint(){const v=+$('wr').value,el=$('flows');el.style.setProperty('--p',v/2);
+function wslPaint(){const v=+$('wr').value,el=$('flows');el.style.setProperty('--p',v/2);el.classList.toggle('w0',v===0);
   const n=FLOWN.slice(2-v).reduce((a,b)=>a+b,0);el.querySelector('.wtip').innerHTML=`${WL[v]} <b>${n}</b>`;$('wr').setAttribute('aria-valuetext',WL[v])}
 $('wr').addEventListener('input',e=>{const v=+e.target.value;state.flows=new Set(FLOWS.slice(0,3-v));draw()});
 for(const ev of ['pointerdown','focus'])$('wr').addEventListener(ev,()=>$('flows').classList.add('act'));
