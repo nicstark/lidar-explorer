@@ -152,7 +152,6 @@ body.mapview #map{background:#f3f4f5}
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .leaflet-spot-pane.lens>.leaflet-layer{left:20000px;top:20000px}
 .leaflet-spot-pane.lens.in{opacity:1}
-.leaflet-spot-pane.mix{opacity:.55;mix-blend-mode:multiply}
 .modepill{position:absolute;top:12px;left:50%;z-index:1000;transform:translate(-50%,-6px);opacity:0;background:rgba(20,22,24,.78);color:#fff;
   font:600 12.5px var(--sans);padding:7px 12px;border-radius:999px;display:flex;gap:6px;align-items:center;transition:opacity .2s,transform .25s var(--spring);pointer-events:none}
 .modepill.show{opacity:1;transform:translate(-50%,0)}
@@ -388,7 +387,7 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
 </aside>
 <div class="help" id="help" role="dialog" aria-modal="true" aria-label="Help"><div class="hbox"><header><b>Help</b><button id="hclose" aria-label="Close help">×</button></header><div class="hbody">
   <h4>Shortcuts</h4>
-  <div class="keys"><span class="k"><kbd>/</kbd></span><span>search</span><span class="k"><kbd>↑</kbd> <kbd>↓</kbd></span><span>step through the list</span><span class="k"><kbd>Enter</kbd></span><span>zoom to it</span><span class="k"><kbd>Esc</kbd></span><span>back to the list, or close</span><span class="k"><kbd>V</kbd></span><span>cycle Spotlight, Lidar, Aerial, Mixed</span><span class="k"><kbd>[</kbd> <kbd>]</kbd></span><span>shrink or grow the lidar lens</span><span class="k"><kbd>?</kbd></span><span>this help</span></div>
+  <div class="keys"><span class="k"><kbd>/</kbd></span><span>search</span><span class="k"><kbd>↑</kbd> <kbd>↓</kbd></span><span>step through the list</span><span class="k"><kbd>Enter</kbd></span><span>zoom to it</span><span class="k"><kbd>Esc</kbd></span><span>back to the list, or close</span><span class="k"><kbd>V</kbd></span><span>cycle Map, Spotlight, Lidar, Aerial</span><span class="k"><kbd>[</kbd> <kbd>]</kbd></span><span>shrink or grow the lidar lens</span><span class="k"><kbd>?</kbd></span><span>this help</span></div>
   <h4>Filters</h4>
   <dl>
    <dt>Shortlist</dt><dd>Falls and cascades with enough water and drop to be worth a visit: drainage 0.6 km² or more and drop × √(drainage) of 8 or more. Keeps every guidebook falls the lidar found. Gorges, ravines, slots and named features always show.</dd>
@@ -428,23 +427,26 @@ const hill=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z
 const EA='https://services.arcgisonline.com/arcgis/rest/services/Reference/';
 /* Esri road and place labels sit in their own pane above the line layers (parcels, streams, trails) and below the candidates */
 /* four views (style sheet: Spotlight): spotlight = aerial with a feathered lidar lens that follows the mouse (desktop only),
-   lidar, aerial, mixed = lidar multiplied over the aerial. V cycles them, [ and ] size the lens like a brush. */
+   lidar, aerial. Clicking Spotlight again swaps it: lidar with an aerial lens (Nic, 2026-12-07; Mixed removed). V cycles the views, [ and ] size the lens like a brush. */
 map.createPane('spot');const SP=map.getPane('spot');SP.style.zIndex=250;SP.style.pointerEvents='none';
 const hillTop=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{pane:'spot',maxZoom:19,maxNativeZoom:19});
+const aerialTop=L.layerGroup([L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{pane:'spot',maxZoom:19,maxNativeZoom:18,zIndex:1}),
+  L.tileLayer(VC+'IMG_VCGI_CLR_WM_CACHE/ImageServer/tile/{z}/{y}/{x}',{pane:'spot',maxZoom:19,maxNativeZoom:19,zIndex:2})]);
 const canSpot=matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* Map (the default, Nic 2026-12-07): the brand kit's light ground with relief under it, so dots and labels read cleanly.
    Esri world hillshade gives the relief at county scale, the VCGI lidar hillshade takes over from zoom 13. */
 const hsEsri=L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,opacity:.45,zIndex:1,attribution:'Relief: Esri'});
 const hsLidar=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{minZoom:13,maxZoom:19,maxNativeZoom:19,opacity:.42,zIndex:2});
-const MODES=[['map','Map'],['spot','Spotlight'],['hill','Lidar'],['aerial','Aerial'],['mixed','Mixed']].filter(m=>canSpot||m[0]!=='spot');
-let base='map',base0,spotR=150;try{base0=localStorage.getItem('rutland-falls-base3');spotR=+localStorage.getItem('rutland-falls-spot')||150}catch(e){}
+const MODES=[['map','Map'],['spot','Spotlight'],['hill','Lidar'],['aerial','Aerial']].filter(m=>canSpot||m[0]!=='spot');
+let base='map',base0,spotR=150,spotInv=false;try{base0=localStorage.getItem('rutland-falls-base3');spotR=+localStorage.getItem('rutland-falls-spot')||150;spotInv=localStorage.getItem('rutland-falls-spotinv')==='1'}catch(e){}
 SP.style.setProperty('--r',spotR+'px');
 function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='map';base=b;try{localStorage.setItem('rutland-falls-base3',b)}catch(e){}
-  [aerial,hill,hillTop,hsEsri,hsLidar].forEach(l=>map.removeLayer(l));if(b==='map'){hsEsri.addTo(map);hsLidar.addTo(map)}else(b==='hill'?hill:aerial).addTo(map);if(b==='spot'||b==='mixed')hillTop.addTo(map);
-  SP.classList.toggle('lens',b==='spot');SP.classList.toggle('mix',b==='mixed');
-  document.body.dataset.base=b==='hill'||b==='map'?'hill':'aerial';document.body.classList.toggle('mapview',b==='map');
+  [aerial,hill,hillTop,aerialTop,hsEsri,hsLidar].forEach(l=>map.removeLayer(l));const inv=b==='spot'&&spotInv;
+  if(b==='map'){hsEsri.addTo(map);hsLidar.addTo(map)}else(b==='hill'||inv?hill:aerial).addTo(map);if(b==='spot')(inv?aerialTop:hillTop).addTo(map);
+  SP.classList.toggle('lens',b==='spot');
+  document.body.dataset.base=b==='hill'||b==='map'||inv?'hill':'aerial';document.body.classList.toggle('mapview',b==='map');
   document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill()}
-const bc=L.control({position:'topright'});bc.onAdd=()=>{const d=L.DomUtil.create('div','basesw');d.innerHTML=MODES.map(([k,n])=>`<button data-b="${k}" aria-pressed="false"${k==='spot'?' title="Lidar lens follows the mouse. [ and ] change its size, V cycles the views."':''}>${n}</button>`).join('');L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.b)});return d};bc.addTo(map);
+const bc=L.control({position:'topright'});bc.onAdd=()=>{const d=L.DomUtil.create('div','basesw');d.innerHTML=MODES.map(([k,n])=>`<button data-b="${k}" aria-pressed="false"${k==='spot'?' title="A lens follows the mouse. Click again to swap lidar and aerial. [ and ] change its size, V cycles the views."':''}>${n}</button>`).join('');L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b==='spot'&&base==='spot'){spotInv=!spotInv;try{localStorage.setItem('rutland-falls-spotinv',spotInv?'1':'0')}catch(x){}setBase('spot');modePill(`<b>${spotInv?'Aerial lens on lidar':'Lidar lens on aerial'}</b>`)}else setBase(b.dataset.b)});return d};bc.addTo(map);
 const pillEl=L.DomUtil.create('div','modepill',map.getContainer());let pillT;
 function modePill(txt){pillEl.innerHTML=txt||MODES.map(([k,n])=>`<i class="${k===base?'on':''}"></i>${k===base?`<b>${n}</b>`:''}`).join('');pillEl.classList.add('show');clearTimeout(pillT);pillT=setTimeout(()=>pillEl.classList.remove('show'),1400)}
 map.on('mousemove',e=>{if(base!=='spot')return;const p=e.layerPoint;SP.style.setProperty('--x',p.x+'px');SP.style.setProperty('--y',p.y+'px');SP.classList.add('in')});
