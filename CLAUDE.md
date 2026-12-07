@@ -57,7 +57,7 @@ Nic rates candidates in the map (Real / False / Unsure, a "what is it" type and 
 
 ## Publishing
 
-Source code lives in the public repo `nicstark/lidar-explorer` (created 2026-12-07 so Nic can follow progress). Nic approved (2026-12-07): commit and push there after each finished piece of work, without asking. `gh` is the portable copy in `%LOCALAPPDATA%\gh-cliin\gh.exe`. The repo carries the code, design notes, reviews and `site/owners.json` (public grand list parcel owners); other generated data (`work/`, `out/`, the rest of `site/`) stays out. Still ask before publishing the map itself (GitHub Pages).
+Source code and the built map live in the public repo `nicstark/lidar-explorer` (created 2026-12-07 so Nic can follow progress). Nic approved (2026-12-07): commit and push there after each finished piece of work, without asking. `gh` is the portable copy in `%LOCALAPPDATA%\gh-cliin\gh.exe`. `site/` is tracked and is the published map: https://nicstark.github.io/lidar-explorer/ (GitHub Pages from the `gh-pages` branch). Nic approved publishing all candidates and parcel owners there (2026-12-07). After `run.py site`, commit `site/` and update Pages with `git subtree split --prefix site -b gh-pages-new && git push -f origin gh-pages-new:gh-pages && git branch -D gh-pages-new`. `work/` and `out/` stay out of the repo.
 
 
 Nic published last night's cave map to GitHub Pages (`nicstark/nicstark.github.io`, folder `st-catherine-caves`). This one would go in `rutland-falls/`. Ask before pushing anything. Before a public push:
