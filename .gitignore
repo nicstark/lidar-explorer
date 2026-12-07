@@ -4,12 +4,10 @@ __pycache__/
 *.pyc
 # logs
 *.log
-# generated: rebuild with run.py (site/ includes parcel owner names)
+# generated: rebuild with run.py (site/ is tracked: it is the published map)
 work/*
 !work/artifact/
 work/artifact/*
 !work/artifact/*.py
 out/
-site/*
-!site/owners.json
 test_out/
