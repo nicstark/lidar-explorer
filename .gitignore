@@ -10,5 +10,6 @@ work/*
 work/artifact/*
 !work/artifact/*.py
 out/
-site/
+site/*
+!site/owners.json
 test_out/

@@ -57,6 +57,9 @@ Nic rates candidates in the map (Real / False / Unsure, a "what is it" type and 
 
 ## Publishing
 
+Source code lives in the public repo `nicstark/lidar-explorer` (created 2026-12-07 so Nic can follow progress). Nic approved (2026-12-07): commit and push there after each finished piece of work, without asking. `gh` is the portable copy in `%LOCALAPPDATA%\gh-cliin\gh.exe`. The repo carries the code, design notes, reviews and `site/owners.json` (public grand list parcel owners); other generated data (`work/`, `out/`, the rest of `site/`) stays out. Still ask before publishing the map itself (GitHub Pages).
+
+
 Nic published last night's cave map to GitHub Pages (`nicstark/nicstark.github.io`, folder `st-catherine-caves`). This one would go in `rutland-falls/`. Ask before pushing anything. Before a public push:
 - landowner names (`site/owners.json`, built by `run.py site` from public VCGI grand list parcels) may be published: Nic is not publishing broadly in the current form and struck the earlier rule on 2026-12-03,
 - confirm with Nic whether to publish private-land candidates at all, or only public-land ones. On small streams in Vermont, private land isn't open just because there's a stream; the map's access badges say "unposted custom applies".
