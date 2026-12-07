@@ -269,6 +269,17 @@ aside.detail #card>*:nth-child(2){animation-delay:.04s}aside.detail #card>*:nth-
 .v3d .v3stat:empty{display:none}
 .v3d .v3help{font:500 11.5px var(--mono);color:var(--mute);padding:6px 14px;border-top:1px solid var(--rule)}
 @media(max-width:760px){.v3d{inset:0;left:0!important;border-radius:0}}
+/* desktop HUD (Nic, 2026-12-07): picking a candidate docks the 3D view and the lidar profiles over the right of the map */
+.hud{position:fixed;top:12px;right:12px;bottom:12px;width:420px;z-index:1500;display:none;flex-direction:column;gap:10px;pointer-events:none}
+body.hudon .hud{display:flex;animation:rise .35s var(--ease) both}
+.hud>*{pointer-events:auto}
+.hud .v3d{position:relative;inset:auto;left:auto!important;flex:0 0 42%;z-index:auto;display:flex}
+.hud .v3d header{padding:6px 8px 6px 12px;gap:8px;flex-wrap:nowrap}.hud .v3d header .t{display:none}
+.hud .v3d header .seg{margin-right:auto}.hud .v3d label input{width:64px}.hud .v3d #v3close{width:30px;height:30px}
+.hud .v3d .v3help{display:none}
+.hudprof{flex:1;min-height:0;overflow:auto;background:var(--panel);color:var(--ink);border-radius:var(--r-lg);box-shadow:var(--e2);padding:10px 14px}
+.hudprof .prof{margin-top:0}
+body.hudon #map .leaflet-right{right:432px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pchart .ln.draw{stroke-dashoffset:0}}
 
 /* ---- sidebar controls (comment pass 2026-12-07): switches, fixed type list, water slider, help, map search ---- */
@@ -402,6 +413,7 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
   <textarea id="copyOut" readonly aria-label="Reviews to paste back"></textarea>
 </div></div></div>
 <div class="v3d" id="v3d" role="dialog" aria-label="3D view"><header><span class="t" id="v3title">3D view</span><span class="seg" id="v3tex"><button data-t="aerial" aria-pressed="true">Aerial</button><button data-t="hill" aria-pressed="false">Hillshade</button></span><label>Vertical <input type="range" id="v3ex" min="1" max="3" step="0.25" value="1"><span id="v3exv">×1</span></label><button id="v3close" aria-label="Close 3D view">×</button></header><div id="v3c"><div class="v3stat" id="v3stat"></div></div><div class="v3help">Drag to orbit · right-drag or two fingers to pan · scroll or pinch to zoom · the 6 ft person stands at the spot · lidar and aerial: VCGI</div></div>
+<div class="hud" id="hud"><div class="hudprof" id="hudprof"></div></div>
 <div id="map"><div class="profpanel" id="profpanel"><header><span id="pptitle">Profile</span><button id="ppclose" aria-label="Close profile">×</button></header><div id="ppbody"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
@@ -1048,7 +1060,11 @@ function chart(el,rows,opt={}){
     <div class="pl">${opt.note?opt.note+' · ':''}${fig?'6 ft person for scale · ':''}relief ${Math.round(Math.max(...rows.map(r=>r.z))-Math.min(...rows.map(r=>r.z)))} ft · vertical ×${ve<1.5?1:Math.round(ve)}</div>`;
   const svg=el.querySelector('svg'),hv=svg.querySelector('.hv');
   const mv=e=>{const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W;const d=x0+(x-ml)/(W-ml-mr)*(x1-x0);
-    let k=0;for(let i=1;i<rows.length;i++)if(Math.abs(rows[i].d-d)<Math.abs(rows[k].d-d))k=i;const r=rows[k];
+    let k=0;for(let i=1;i<rows.length;i++)if(Math.abs(rows[i].d-d)<Math.abs(rows[k].d-d))k=i;return show(k)};
+  /* el._at(meters): put the cursor there from code (the HUD sweep); el._off(): take it away */
+  el._at=m=>{let k=0;for(let i=1;i<rows.length;i++)if(Math.abs(rows[i]._r.d-m)<Math.abs(rows[k]._r.d-m))k=i;return show(k)};
+  el._off=()=>{hv.style.display='none';hover(null);if(opt.onLeave)opt.onLeave()};
+  const show=k=>{const r=rows[k];
     hv.style.display='';hv.querySelector('line').setAttribute('x1',X(r.d));hv.querySelector('line').setAttribute('x2',X(r.d));
     const c=hv.querySelector('circle');c.setAttribute('cx',X(r.d));c.setAttribute('cy',Y(r.z));
     const t=hv.querySelector('text');t.textContent=opt.base!=null?`${Math.round(r.d-x0)} ft · ${Math.round(r.z-b0)} ft ${opt.baseLbl||'above the low point'}`:`${Math.round(r.d-x0)} ft · ${Math.round(r.z)} ft elevation`;t.setAttribute('x',X(r.d)>W/2?X(r.d)-4:X(r.d)+4);t.setAttribute('text-anchor',X(r.d)>W/2?'end':'start');
@@ -1117,7 +1133,7 @@ async function loadProfiles(d){
     const home=()=>{xsLine(null);const rows=C.xs.filter(r=>Math.abs(r.d-120)<=XSH).map(r=>({...r,d:r.d-120+XSH})),bz=bedZ(rows,XSH);
       chart($('pxs'),rows,{base:bz,baseLbl:'above the bed',marks:[{d:XSH,t:'#'+d.rank}],person:bz!=null&&{d:bedD(rows,XSH),z:bz},h:160,label:'Cross-section',zr:C.span&&bz!=null?[bz-C.below,bz+C.above]:undefined,
         note:`<b style="color:var(--ink)">Across the channel</b>, height above the bed, at #${d.rank}, ${ft(XSH)} ft each side${C.bed?'. Hover the stream profile to move it; click to lock. Same vertical scale throughout':''}`})};
-    C.onSecs=()=>{if(state.sel===d.rank&&!C.cur&&!C.lock)home()};
+    C.onSecs=()=>{if(state.sel===d.rank&&!C.cur&&!C.lock)home();sweep(d,C)};
     const nearSec=r=>{const S=C.secs;if(!S||!S.length)return null;let k=0;for(let i=1;i<S.length;i++)if(Math.abs(S[i].d-r.d)<Math.abs(S[k].d-r.d))k=i;return S[k]};
     const showSec=s=>{xsLine(s.line);chart($('pxs'),s.rows,{base:bedZ(s.rows,XSH),baseLbl:'above the bed',marks:[{d:bedD(s.rows,XSH),t:'bed'}],person:{d:bedD(s.rows,XSH),z:bedZ(s.rows,XSH)},h:160,zr:s.bz!=null?[s.bz-C.below,s.bz+C.above]:[s.lo,s.lo+C.span],label:'Cross-section',
       note:`<b style="color:var(--ink)">Across the channel</b>, height above the bed, ${ft(s.d-C.bed[0].d)} ft along the stream, ${ft(XSH)} ft each side, same vertical scale throughout${C.lock?'. <b style="color:var(--accent)">Locked</b>: click the stream profile to unlock':''}`})};
@@ -1125,13 +1141,13 @@ async function loadProfiles(d){
     const span=d.pts?{a:C.bed[0].d+60,b:C.bed[C.bed.length-1].d-60,t:KIND[d.kind][0].toLowerCase()}:k0!=null?{a:k0-hl,b:k0+hl,t:KIND[d.kind][0].toLowerCase()}:null;
     const drawBed=()=>chart($('pbed'),C.bed,{span,step:true,marks:C.lock?[...C.mk,{d:C.lock.d,t:'🔒 '+ft(C.lock.d-C.bed[0].d)+' ft'}]:C.mk,label:'Stream bed profile',
       note:`<b style="color:var(--ink)">Along the stream</b>, elevation above sea level, downstream to the right${dropTxt(C.bed,!!d.pts)}${d.pts?'':C.traced?' (follows the channel traced on the lidar)':' (follows the VHD stream line, snapped to the lowest lidar point nearby)'}${C.lock?'':'. Click to lock the cross-section'}`,
-      onHover:r=>{if(C.lock)return;const s=nearSec(r);if(!s||s===C.cur)return;C.cur=s;showSec(s)},
-      onLeave:()=>{if(C.lock)return;C.cur=null;home()},
+      onHover:r=>{if(C.lock)return;const s=nearSec(r);if(s&&s!==C.cur){C.cur=s;showSec(s)}v3Mark(r.ll,s&&s.line)},
+      onLeave:()=>{if(C.lock)return;C.cur=null;home();v3Mark(null)},
       onClick:r=>{if(!r)return;const s=nearSec(r);if(!s)return;if(C.lock){C.lock=null;C.cur=s;drawBed();showSec(s)}else{C.lock=s;C.cur=s;drawBed();showSec(s)}}});
     if(C.bed)drawBed();
     else $('pbed').innerHTML='<div class="pl">No mapped stream line within 200 ft, so no along-stream profile.</div>';
     home();
-    if(C.bed&&!C.secs)sections(C,P,sig).catch(()=>{});
+    if(C.bed&&!C.secs)sections(C,P,sig).catch(()=>{});else if(C.secs)sweep(d,C);
   }catch(e){if(!sig.aborted)el.innerHTML='<b>Lidar profiles</b><div class="pl">Could not reach the VCGI lidar service.</div>'}
 }
 /* cross-sections every few metres down the stream profile, fetched in the background once the card is up, so scrubbing
@@ -1269,15 +1285,17 @@ function select(r,fly=true){notchOff();tlOff();
   state.sel=r;hiliteMark(r);
   const i=LV.indexOf(d);
   $('card').innerHTML=`<div class="cardnav"><button id="back">← List</button><span class="sp"></span><span class="pos">${i>=0?`${i+1} of ${LV.length}`:'hidden by filters'}</span><button id="prev" aria-label="Previous" ${i>0?'':'disabled'}>↑</button><button id="next" aria-label="Next" ${i>=0&&i<LV.length-1?'':'disabled'}>↓</button><button id="zoomto">Zoom to</button><button id="v3dbtn" title="Lidar terrain in 3D">3D</button><h3 class="ctitle">#${d.rank} ${esc(titleOf(d))}${marksOf(d)}<span> · ${subOf(d,1)}</span></h3></div>${card(d)}`;
-  $('card').scrollTop=0;$('side').classList.add('detail');loadProfiles(d);showTraced(d);countUp($('card'));initFlow($('card'));
+  $('card').scrollTop=0;$('side').classList.add('detail');hudShow(d);loadProfiles(d);showTraced(d);countUp($('card'));initFlow($('card'));
   if(innerWidth<=760&&$('side').classList.contains('min'))sheet('mid');
   if(fly)zoomTo(d);
 }
-function zoomTo(d){map.flyTo([d.lat,d.lon],Math.max(map.getZoom(),16),{duration:.6});
+function zoomTo(d){const z=Math.max(map.getZoom(),16);let c=L.latLng(d.lat,d.lon);
+  if(hudOn())c=map.unproject(map.project(c,z).add([216,0]),z);  /* keep the spot in the middle of the map left of the HUD */
+  map.flyTo(c,z,{duration:.6});
   if(innerWidth<=760)map.once('moveend',()=>map.panBy([0,$('side').offsetHeight/2],{animate:false}))}  /* phones: lift the spot above the bottom sheet */
-function closeCard(){notchOff();tlOff();xsLine(null);state.sel=null;hiliteMark(null);$('side').classList.remove('detail');renderList();$('list').scrollTop=listTop}
+function closeCard(){hudHide();notchOff();tlOff();xsLine(null);state.sel=null;hiliteMark(null);$('side').classList.remove('detail');renderList();$('list').scrollTop=listTop}
 function step(k){if(!LV.length)return;const i=state.sel?LV.indexOf(BYR[state.sel]):-1;const j=Math.max(0,Math.min(LV.length-1,i<0?0:i+k));select(LV[j].rank)}
-$('card').addEventListener('click',e=>{const id=e.target.id;if(id==='back')closeCard();else if(id==='prev')step(-1);else if(id==='next')step(1);else if(id==='zoomto')zoomTo(BYR[state.sel]);else if(id==='v3dbtn')open3D(BYR[state.sel]);
+$('card').addEventListener('click',e=>{const id=e.target.id;if(id==='back')closeCard();else if(id==='prev')step(-1);else if(id==='next')step(1);else if(id==='zoomto')zoomTo(BYR[state.sel]);else if(id==='v3dbtn'){if(HUDQ.matches&&!hudOn())hudShow(BYR[state.sel]);else if(!HUDQ.matches)open3D(BYR[state.sel])}
   const a=e.target.closest('.nll');if(a){e.preventDefault();const ll=a.dataset.ll.split(',').map(Number);notchOff();
     notchMk=L.circleMarker(ll,{radius:11,color:'#e2632b',weight:3,fill:false,interactive:false,pane:'lbl'}).bindTooltip('Tightest section',{permanent:true,direction:'right',offset:[10,0]}).addTo(map);map.setView(ll,Math.max(map.getZoom(),18))}});
 /* ---- keyboard: arrows step through the list, Enter zooms, Esc goes back, / searches ---- */
@@ -1347,6 +1365,31 @@ const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.c
 fetch('owners.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{OWN=o||{};for(const v of Object.values(OWN))for(const x of v)if(x.span)SPANOWN[x.span]=x.o})
   .then(()=>fetch('candidates.json')).then(r=>r.json()).then(j=>{D=j;MAXS=Math.max(...D.map(d=>d.score||0))||1;for(const d of D){BYR[d.rank]=d;d.access=d.access||'';d.flow=d.flow||'';const id=idOf(d);if(d.nic_v&&!(REV[id]&&REV[id].v))REV[id]=Object.assign(REV[id]||{},{v:d.nic_v,what:d.nic_what||'',rank:d.rank,kind:d.kind,ht_ft:ft(d.height_m)})}saveRev();draw()})
   .catch(()=>{$('count').textContent='Could not load candidates.'});
+/* ---- desktop HUD: on wide screens with a mouse, picking a candidate docks the 3D view and the profiles over the map,
+   then a cursor sweeps down the stream profile once (cross-sections, map dot and 3D marker follow) while the model turns ---- */
+const HUDQ=matchMedia('(min-width:1280px) and (hover:hover)');
+const hudOn=()=>document.body.classList.contains('hudon');
+let hudT=null;
+function hudShow(d){if(!HUDQ.matches)return;
+  const hp=$('hudprof'),p=$('card').querySelector('#prof');hp.innerHTML='';
+  if(p){p.insertAdjacentHTML('beforebegin','<span id="profhome" hidden></span>');hp.appendChild(p)}
+  const v=$('v3d');if(v.parentNode!==$('hud'))$('hud').prepend(v);
+  document.body.classList.add('hudon');clearTimeout(hudT);hudT=setTimeout(()=>{if(state.sel===d.rank)open3D(d)},350)}
+function hudHide(){clearTimeout(hudT);if(!hudOn())return;document.body.classList.remove('hudon');close3D();
+  const p=$('hudprof').querySelector('#prof'),h=$('profhome');if(p&&h)h.replaceWith(p);else $('hudprof').innerHTML=''}
+HUDQ.addEventListener('change',()=>{if(HUDQ.matches){if(state.sel)hudShow(BYR[state.sel])}else{hudHide();document.body.appendChild($('v3d'))}});
+function v3Mark(ll,line){if(V3.G&&V3.G.mark)V3.G.mark(ll,line)}
+async function sweep(d,C){
+  if(RM.matches||!hudOn()||C.swept===d.rank)return;C.swept=d.rank;
+  await Promise.race([V3.ready||Promise.resolve(),new Promise(r=>setTimeout(r,9000))]);
+  const el=$('pbed');if(!el||!el._at||state.sel!==d.rank||C.lock)return;
+  const B=C.bed.filter(r=>r.z!=null),a=B[0].d,b=B[B.length-1].d,dur=cl((b-a)/35,6,14)*1000;
+  let live=true;const stop=()=>{live=false};el.addEventListener('pointerenter',stop,{once:true});
+  await new Promise(r=>setTimeout(r,500));const t0=performance.now();
+  const f=t=>{if(!live||state.sel!==d.rank||!el.isConnected||C.lock)return;
+    const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(2-2*k,2)/2;el._at(a+(b-a)*e);
+    if(k<1)requestAnimationFrame(f);else setTimeout(()=>{if(live&&state.sel===d.rank&&!C.lock)el._off()},900)};
+  requestAnimationFrame(f)}
 /* ---- 3D view of a candidate (feature 13). Lidar terrain around the spot with the aerial (or hillshade) draped on it,
    the channel line and a 6 ft person at the spot, true scale by default with a vertical slider. Online only: three.js
    loads the first time it opens, elevations come from the same VCGI getSamples service as the profiles, the texture from
@@ -1384,6 +1427,7 @@ async function open3D(d){
   if(!d)return;const v=$('v3d');v3Place();v.classList.add('on');
   $('v3title').textContent=`#${d.rank} ${titleOf(d)} in 3D`;const st=$('v3stat');
   if(V3.ctl)V3.ctl.abort();const ctl=V3.ctl=new AbortController(),sig=ctl.signal;v3Dispose();
+  let ready;V3.ready=new Promise(r=>ready=r);sig.addEventListener('abort',()=>ready());
   try{
     st.textContent='Loading the 3D viewer…';
     const THREE=V3.THREE||(V3.THREE=await import('three'));
@@ -1407,7 +1451,7 @@ async function open3D(d){
     const T=await texP;if(sig.aborted)return;
     /* scene */
     const box=$('v3c'),W=box.clientWidth,H=box.clientHeight;
-    const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H);
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H);
     renderer.outputColorSpace=THREE.SRGBColorSpace;box.prepend(renderer.domElement);
     const scene=new THREE.Scene();scene.background=null;
     const cam=new THREE.PerspectiveCamera(45,W/H,1,5000);
@@ -1431,6 +1475,16 @@ async function open3D(d){
     const head=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),ink);head.position.y=1.67;person.add(head);
     const pin=new THREE.Mesh(new THREE.ConeGeometry(.9,2.2,20),acc);pin.rotation.x=Math.PI;person.add(pin);  /* accent marker above the person */
     scene.add(person);
+    /* sweep marker: an accent ball on the bed and the current cross-section draped on the ground */
+    const mk=new THREE.Mesh(new THREE.SphereGeometry(Math.max(1.4,half/45),20,14),acc);mk.visible=false;scene.add(mk);let sec=null,secKey='';
+    const mark=(ll,line)=>{if(!ll){mk.visible=false;if(sec)sec.visible=false;return}
+      const [x,y]=P.xy(ll);if(Math.abs(x-cx)>half||Math.abs(y-cy)>half){mk.visible=false;return}
+      mk.visible=true;mk.position.set(x-cx,(hAt(x,y)-zmin)*V3.ex+Math.max(1.4,half/45),-(y-cy));
+      const key=line?line.flat().join():'';if(key!==secKey){secKey=key;if(sec){scene.remove(sec);sec.geometry.dispose();sec=null}
+        if(line){const [a,b]=line.map(P.xy),pts=[];for(let i=0;i<=48;i++){const px=a[0]+(b[0]-a[0])*i/48,py=a[1]+(b[1]-a[1])*i/48;
+          if(Math.abs(px-cx)<=half&&Math.abs(py-cy)<=half)pts.push(new THREE.Vector3(px-cx,(hAt(px,py)-zmin)*V3.ex+.5,-(py-cy)))}
+          if(pts.length>1){sec=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),96,Math.max(.4,half/160),6,false),acc);scene.add(sec)}}}
+      if(sec)sec.visible=!!line};
     const col=new THREE.Color(KIND[d.kind][2]);const lineMat=new THREE.MeshBasicMaterial({color:col});let lines=[];
     const build=()=>{const ex=V3.ex;
       for(let k=0;k<n*n;k++)pos[3*k+1]=(z[k]-zmin)*ex;geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
@@ -1442,20 +1496,22 @@ async function open3D(d){
     build();
     const controls=new OrbitControls(cam,renderer.domElement);controls.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.maxPolarAngle=Math.PI*.47;
     const tgt=person.position.clone();controls.target.copy(tgt);
-    const relief=Math.max(...z)-zmin;cam.position.set(tgt.x+half*.55,tgt.y+Math.max(relief,half*.45)+20,tgt.z+half*1.05);controls.update();
-    Object.assign(V3,{scene,renderer,controls,G:{THREE,tex,mesh,build,bb,zl,T,lls,n,person}});
+    /* slow turn until the first drag or scroll */
+    controls.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.autoRotateSpeed=.7;controls.addEventListener('start',()=>{controls.autoRotate=false});
+    const relief=Math.max(...z)-zmin,cf=hudOn()?1.4:1;cam.position.set(tgt.x+half*.55*cf,tgt.y+(Math.max(relief,half*.45)+20)*cf,tgt.z+half*1.05*cf);controls.update();
+    Object.assign(V3,{scene,renderer,controls,G:{THREE,tex,mesh,build,bb,zl,T,lls,n,person,mark}});
     const loop=()=>{V3.raf=requestAnimationFrame(loop);controls.update();renderer.render(scene,cam)};loop();
     V3.ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});V3.ro.observe(box);
-    st.textContent='';
-  }catch(e){if(!sig.aborted){console.error(e);st.textContent=navigator.onLine?'Could not build the 3D view: '+(e.message||e):'The 3D view needs a connection.'}}
+    st.textContent='';ready();
+  }catch(e){ready();if(!sig.aborted){console.error(e);st.textContent=navigator.onLine?'Could not build the 3D view: '+(e.message||e):'The 3D view needs a connection.'}}
 }
-$('v3close').addEventListener('click',close3D);
+$('v3close').addEventListener('click',()=>hudOn()?hudHide():close3D());
 $('v3ex').addEventListener('input',e=>{V3.ex=+e.target.value;$('v3exv').textContent='×'+V3.ex;if(V3.G)V3.G.build()});
 $('v3tex').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.dataset.t===V3.tex)return;V3.tex=b.dataset.t;
   $('v3tex').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   if(!V3.G)return;const G=V3.G,T=await v3Texture(V3.tex,G.bb,G.zl);if(!V3.G||V3.G!==G)return;
   const t=new G.THREE.CanvasTexture(T.cv);t.colorSpace=G.THREE.SRGBColorSpace;t.anisotropy=G.tex.anisotropy;G.mesh.material.map.dispose();G.mesh.material.map=t;G.mesh.material.needsUpdate=true;G.tex=t});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('v3d').classList.contains('on')){e.stopImmediatePropagation();close3D()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hudOn()&&$('v3d').classList.contains('on')){e.stopImmediatePropagation();close3D()}},true);
 addEventListener('resize',()=>{if($('v3d').classList.contains('on'))v3Place()});
 }
 </script>
