@@ -99,7 +99,7 @@ aside.detail #card{display:block}aside.detail .filters,aside.detail ol,aside.det
 details.how{padding:10px 18px 14px;border-top:1px solid var(--rule);font-size:13.5px}
 summary{cursor:pointer;font-weight:600}
 #map{height:100vh;background:#d8d6cf}
-body.mapview #map{background:#f3f4f5}
+body.mapview #map{background:#f3f4f5}.skyrel{mix-blend-mode:multiply}
 .leaflet-popup{color-scheme:light}
 .leaflet-popup-content{font:14px/1.45 var(--sans);margin:12px 14px;min-width:220px}
 .leaflet-tooltip{font:600 12.5px var(--sans)}
@@ -332,6 +332,11 @@ aside.detail #count{display:none}
 .hbody .keys{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center}
 .hbody dl{margin:0}.hbody dt{font-weight:600;margin-top:6px}.hbody dd{margin:0;color:var(--mute)}
 .hbody p{margin:0 0 8px}
+.hsteps{list-style:none;margin:4px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:hs}
+.hsteps li{counter-increment:hs;background:var(--tile);border-radius:var(--r-md,10px);padding:9px 10px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.35}
+.hsteps li::before{content:counter(hs);font:600 11px var(--mono);color:var(--accent)}.hsteps b{font-size:13px}.hsteps span{color:var(--mute)}
+@media(max-width:560px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hspi .seg{margin:4px 0 2px}.hcap{color:var(--mute);font-size:12.5px;margin-top:4px!important}.hspi .spider{margin-top:0}
 .qbox{position:relative;display:flex;align-items:center;background:var(--chrome-bg);border-radius:var(--chrome-r);box-shadow:var(--chrome-sh)}
 .qbox>button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;color:var(--ink);border-radius:var(--chrome-r)}
 .qbox input{width:0;padding:0;border:0;background:transparent;font:14.5px var(--sans);color:var(--ink);transition:width .25s var(--ease),padding .25s}
@@ -385,6 +390,15 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
   <div id="card" aria-live="polite"></div>
 </aside>
 <div class="help" id="help" role="dialog" aria-modal="true" aria-label="Help"><div class="hbox"><header><b>Help</b><button id="hclose" aria-label="Close help">×</button></header><div class="hbody">
+  <h4>How it works</h4>
+  <ol class="hsteps">
+   <li><b>Lidar</b><span>2023 bare-earth elevation, every 1 ft across the county</span></li>
+   <li><b>Streams</b><span>water routed over it finds every channel</span></li>
+   <li><b>Cross-sections</b><span>cut across each channel: depth, walls, notch, drop</span></li>
+   <li><b>Rank</b><span>a score from those, tuned by field reviews</span></li>
+  </ol>
+  <div class="hspi"><div class="seg" id="hspseg" role="group" aria-label="Example"><button data-k="g" aria-pressed="true">Gorge</button><button data-k="f" aria-pressed="false">Falls</button></div><div id="hspider"></div>
+   <p class="hcap">Each spoke is one thing the score counts, from nothing at the center to where more stops counting at the rim. The dashed outline is the average of the top 30, so a shape that pushes past it ranks high.</p></div>
   <h4>Shortcuts</h4>
   <div class="keys"><span class="k"><kbd>/</kbd></span><span>search</span><span class="k"><kbd>↑</kbd> <kbd>↓</kbd></span><span>step through the list</span><span class="k"><kbd>Enter</kbd></span><span>zoom to it</span><span class="k"><kbd>Esc</kbd></span><span>back to the list, or close</span><span class="k"><kbd>V</kbd></span><span>cycle Map, Spotlight, Lidar, Aerial</span><span class="k"><kbd>[</kbd> <kbd>]</kbd></span><span>shrink or grow the lidar lens</span><span class="k"><kbd>?</kbd></span><span>this help</span></div>
   <h4>Filters</h4>
@@ -400,9 +414,10 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
    <dt>Road and pit flags</dt><dd>Candidates along or under a road or rail line, or in a pit or quarry. Usually road cuts, culverts or quarry walls.</dd>
    <dt>DEC</dt><dd>Assessed: on a reach Vermont DEC has assessed (Stream Geomorphic Assessment). Noted: DEC recorded a ledge, waterfall or several grade controls, or field crews marked it as in a rock gorge.</dd>
   </dl>
-  <h4>How the thresholds were set</h4>
+  <details class="tw"><summary>How the thresholds were set</summary>
   <p>Calibrated on Gully Brook's two guidebook falls and 28 field-checked gorge reaches around Bird Mountain (all confirmed). Gorges are reliable; falls in small drainages need a field visit, because the lidar cannot tell a waterfall from a steep dry ravine.</p>
     <p><b>Falls:</b> 33 ft stretches dropping 10 ft or more, joined where the bed stays steeper than 15%. Longer than 400 ft becomes a cascade reach.<br><b>Gorge:</b> depth and wall angle are smoothed over about 65 ft of channel, so a single ledge or boulder no longer splits a gorge. A gorge starts where the channel is at least 23 ft below the lower bank within 80 ft with walls over 38°, and extends up and downstream while it stays at least 16 ft deep with walls over 30°. Reviews from the pilot are carried over by location. Reaches with walls of 40° or more, or at least 100 ft of channel 16 ft deep within 33 ft, are gorges; the rest are <b>ravines</b>.<br><b>Slot canyon:</b> lidar cross-sections every 13 ft along every candidate (every 6.5 ft where any notch shows up; falls and cascades too, along a channel traced on the lidar) measure the notch at the very bottom. If the narrowest 100 ft of channel is 21 ft wide or less 10 ft above the bed (median), it is a slot canyon, whatever it was detected as. Finel Hollow Brook's slot (Poultney) reads 16 ft, the tightest in the county. Lidar smooths vertical walls to about 50 to 60° and can't see into slots under about 6 ft wide.<br><b>Ranking:</b> gorges, ravines and slot reaches by depth (counts most), wall steepness, then length, with a bonus for long deep sections; water counts a little. Falls by the steepest 33 ft first, then total drop, times water (year-round 1, seasonal 0.6, wet-weather 0.3). Slot canyons get up to 4 times more, the tighter the slot. Road and pit flags cut a score to 30%.<br><b>Flow:</b> year-round likely above 1 km² of drainage, seasonal 0.3 to 1, wet-weather only below that.</p>
+  </details>
   <h4>Your reviews</h4>
   <div class="revbar"><button id="copyBtn">Copy my reviews</button><span class="count" id="revCount"></span></div>
   <textarea id="copyOut" readonly aria-label="Reviews to paste back"></textarea>
@@ -435,13 +450,16 @@ const canSpot=matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* Map (the default, Nic 2026-12-07): the brand kit's light ground with relief under it, so dots and labels read cleanly.
    Esri world hillshade gives the relief at county scale, the VCGI lidar hillshade takes over from zoom 13. */
 const hsEsri=L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,opacity:.45,zIndex:1,attribution:'Relief: Esri'});
+/* sky illumination relief (Nic, 2026-12-07): the 10 m county DEM lit by a whole overcast sky (run.py relief, trf, CC0), zoom 9 to 14,
+   multiplied over the light ground. It replaces the Esri world hillshade inside the county; the lidar hillshade still adds detail from 13 */
+const skyRel=L.tileLayer('relief/{z}/{x}/{y}.jpg',{minZoom:7,minNativeZoom:9,maxNativeZoom:14,maxZoom:19,zIndex:1,className:'skyrel',bounds:[[43.23,-73.46],[43.98,-72.68]],attribution:'Relief: VCGI 10 m DEM, sky lit'});
 const hsLidar=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{minZoom:13,maxZoom:19,maxNativeZoom:19,opacity:.42,zIndex:2});
 const MODES=[['map','Map'],['spot','Spotlight'],['hill','Lidar'],['aerial','Aerial']].filter(m=>canSpot||m[0]!=='spot');
 let base='map',base0,spotR=150,spotInv=false;try{base0=localStorage.getItem('rutland-falls-base3');spotR=+localStorage.getItem('rutland-falls-spot')||150;spotInv=localStorage.getItem('rutland-falls-spotinv')==='1'}catch(e){}
 SP.style.setProperty('--r',spotR+'px');
 function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='map';base=b;try{localStorage.setItem('rutland-falls-base3',b)}catch(e){}
-  [aerial,hill,hillTop,aerialTop,hsEsri,hsLidar].forEach(l=>map.removeLayer(l));const inv=b==='spot'&&spotInv;
-  if(b==='map'){hsEsri.addTo(map);hsLidar.addTo(map)}else(b==='hill'||inv?hill:aerial).addTo(map);if(b==='spot')(inv?aerialTop:hillTop).addTo(map);
+  [aerial,hill,hillTop,aerialTop,hsEsri,skyRel,hsLidar].forEach(l=>map.removeLayer(l));const inv=b==='spot'&&spotInv;
+  if(b==='map'){skyRel.addTo(map);hsLidar.addTo(map)}else(b==='hill'||inv?hill:aerial).addTo(map);if(b==='spot')(inv?aerialTop:hillTop).addTo(map);
   SP.classList.toggle('lens',b==='spot');
   document.body.dataset.base=b==='hill'||b==='map'||inv?'hill':'aerial';document.body.classList.toggle('mapview',b==='map');
   document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill();if(typeof waterFade==='function')waterFade()}
@@ -576,7 +594,24 @@ map.on('moveend',loadBldg);
 const HASH=(location.hash.match(/^#(\d+(?:\.\d+)?)\/(-?\d+\.\d+)\/(-?\d+\.\d+)/)||[]).slice(1).map(Number);
 map.on('moveend',()=>{const c=map.getCenter();history.replaceState(null,'',`#${+map.getZoom().toFixed(1)}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`)});
 STRUCT.on('add',()=>{BOUT.addTo(map);loadBldg()});STRUCT.on('remove',()=>{map.removeLayer(BOUT)});
-const REFL={hydro:L.layerGroup(),structs:STRUCT,towns:L.layerGroup(),parcels:L.layerGroup(),trails:L.layerGroup(),prot:L.layerGroup(),sgaG:L.layerGroup(),sgaC:L.layerGroup(),units:L.layerGroup(),known:L.layerGroup(),names:L.layerGroup()};
+/* slope (Nic, 2026-12-07): VCGI lidar slope (percent) stretched to 8 bits on the server, colored here on a smooth ramp from
+   20° (yellow) to 60° and steeper (purple), clear below 20°. Zoom 12+, under the water and roads */
+map.createPane('slopep');map.getPane('slopep').style.zIndex=403;map.getPane('slopep').style.pointerEvents='none';
+const SLOPE_URL='https://maps.vcgi.vermont.gov/arcgis/rest/services/EGC_services/IMG_VCGI_LIDARSLOPE_SP_NOCACHE_v1/ImageServer/exportImage';
+const SLOPE_RR=JSON.stringify({rasterFunction:'Stretch',rasterFunctionArguments:{StretchType:5,Statistics:[[0,400,0,1]],Min:0,Max:255,DRA:false},outputPixelType:'U8'});  /* 0 to 400% (76°) */
+const SLOPE_LUT=(()=>{const st=[[0,[246,216,74]],[.33,[243,156,43]],[.66,[215,48,31]],[1,[107,30,125]]],o=new Uint8ClampedArray(256*4);
+  for(let v=0;v<256;v++){const deg=Math.atan(v/255*4)*180/Math.PI;if(deg<20)continue;const t=Math.min(1,(deg-20)/40);let k=0;while(k<st.length-2&&t>st[k+1][0])k++;
+    const [t0,c0]=st[k],[t1,c1]=st[k+1],f=(t-t0)/(t1-t0);for(let j=0;j<3;j++)o[v*4+j]=c0[j]+(c1[j]-c0[j])*f;o[v*4+3]=Math.round(190*Math.min(1,(deg-20)/3))}
+  return o})();
+const SlopeLayer=L.GridLayer.extend({createTile(c,done){const cv=document.createElement('canvas'),sz=this.getTileSize();cv.width=sz.x;cv.height=sz.y;
+  const Rm=20037508.342789244,t=2*Rm/Math.pow(2,c.z),x0=-Rm+c.x*t,y1=Rm-c.y*t,img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,sz.x,sz.y),a=d.data;
+    for(let i=0;i<a.length;i+=4){const v=a[i]*4;a[i]=SLOPE_LUT[v];a[i+1]=SLOPE_LUT[v+1];a[i+2]=SLOPE_LUT[v+2];a[i+3]=SLOPE_LUT[v+3]}g.putImageData(d,0,0);done(null,cv)};
+  img.onerror=()=>done(null,cv);
+  img.src=SLOPE_URL+'?'+new URLSearchParams({bbox:[x0,y1-t,x0+t,y1].join(','),bboxSR:3857,imageSR:3857,size:sz.x+','+sz.y,format:'png',renderingRule:SLOPE_RR,interpolation:'RSP_BilinearInterpolation',f:'image'});
+  return cv}});
+const SLOPE=new SlopeLayer({pane:'slopep',minZoom:12,maxZoom:19,opacity:.8,attribution:'Slope: VCGI lidar'});
+const REFL={slope:SLOPE,hydro:L.layerGroup(),structs:STRUCT,towns:L.layerGroup(),parcels:L.layerGroup(),trails:L.layerGroup(),prot:L.layerGroup(),sgaG:L.layerGroup(),sgaC:L.layerGroup(),units:L.layerGroup(),known:L.layerGroup(),names:L.layerGroup()};
 /* layer on/off choices are remembered across reloads (localStorage); first visit uses the defaults */
 const LON_KEY='rutland-falls-layers3',LDEF=['hydro','parcels','prot'];
 let LON;try{LON=JSON.parse(localStorage.getItem(LON_KEY))}catch(e){}if(!LON||typeof LON!=='object')LON={};
@@ -744,7 +779,7 @@ const rateCol=r=>r<0?'#999':r>=1.5?'#b2182b':r>=.8?'#ef8a62':r>=.3?'#fddbc7':'#d
 fetch('reference.json').then(r=>r.json()).then(R=>{
   const RR=L.canvas({pane:'ctx'});  /* every ctx-pane layer must use this one canvas: a second canvas in the pane sits on top and swallows clicks and hovers */
   L.polygon(R.county,{renderer:RR,pane:'ctx',fill:false,color:'#fff',weight:2.5,dashArray:'10 6',opacity:.9,interactive:false}).addTo(map);
-  if(HASH.length===3)map.setView([HASH[1],HASH[2]],HASH[0]);else map.fitBounds(L.polygon(R.county).getBounds());
+  if(HASH.length===3)map.setView([HASH[1],HASH[2]],HASH[0]);else map.fitBounds(L.polygon(R.county).getBounds());COB=L.polygon(R.county).getBounds();
   /* public land: one merged shape drawn (single fill, one outer edge), the named shapes on top invisible, only for the hover name */
   if(R.prot_all)L.polygon(R.prot_all,{renderer:RR,pane:'ctx',stroke:false,fillColor:'#8cc56a',fillOpacity:.22,interactive:false}).addTo(REFL.prot);  /* lighter so water leads */
   for(const p of R.prot)L.polygon(p.g,{renderer:RR,pane:'ctx',stroke:false,fillOpacity:0,fill:true,...(R.prot_all?{}:{stroke:true,color:'#5fd068',weight:1,opacity:.3,fillColor:'#5fd068',fillOpacity:.22})}).bindTooltip(esc(p.NAME),{sticky:true}).addTo(REFL.prot);
@@ -802,7 +837,8 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   for(const n of R.names)L.circleMarker([n.lat,n.lon],{renderer:RR,pane:'ctx',radius:5,color:'#fff',weight:1.5,fillColor:'#7b3fa0',fillOpacity:1}).bindTooltip(`${esc(n.n)} (${esc(n.t)}, GNIS)`).addTo(REFL.names);
 }).catch(()=>{});
 /* ---- layer panel: collapsed to one button so it doesn't cover the map; open state remembered ---- */
-const LYR=[['hydro','<span style="color:#6a8cb0">≈</span> Streams and water (VHD)','small streams from zoom 13; dashed = dry part of the year',0],
+const LYR=[['slope','<span style="background:linear-gradient(90deg,#f6d84a,#f39c2b,#d7301f,#6b1e7d);display:inline-block;width:14px;height:9px;border-radius:2px;vertical-align:0"></span> Slope','zoom 12+; yellow 20° to purple 60°',0],
+  ['hydro','<span style="color:#6a8cb0">≈</span> Streams and water (VHD)','small streams from zoom 13; dashed = dry part of the year',0],
   ['structs','<span style="color:#ff9628;text-shadow:0 0 4px #ff9628">●</span> Structures','zoom 15+; rings at 330 ft and 820 ft (orange = homes); outlines at 16+',1],
   ['parcels','<span style="color:#ff4fd8">▢</span> Parcel lines','zoom 15+; click one for the grand list record',1],
   ['prot','<span style="color:#2e9a3a">■</span> Public land with access','',1],
@@ -1369,9 +1405,11 @@ function zoomTo(d){const z=Math.max(map.getZoom(),16);let c=L.latLng(d.lat,d.lon
   if(hudOn())c=map.unproject(map.project(c,z).add([216,0]),z);  /* keep the spot in the middle of the map left of the HUD */
   map.flyTo(c,z,{duration:.6});
   if(innerWidth<=760)map.once('moveend',()=>map.panBy([0,$('side').offsetHeight/2],{animate:false}))}  /* phones: lift the spot above the bottom sheet */
-function closeCard(){hudHide();notchOff();tlOff();xsLine(null);state.sel=null;hiliteMark(null);$('side').classList.remove('detail');renderList();$('list').scrollTop=listTop}
+/* back to the list from a card zooms out to the whole county (Nic, 2026-12-07); search jumps call it without */
+let COB=null;
+function closeCard(out){if(out&&COB&&state.sel)map.flyToBounds(COB,{duration:.7});hudHide();hover(null);if(selRing){map.removeLayer(selRing);selRing=null}  /* the walkthrough's map marker and the selection ring both go (Nic, 2026-12-07) */notchOff();tlOff();xsLine(null);state.sel=null;hiliteMark(null);$('side').classList.remove('detail');renderList();$('list').scrollTop=listTop}
 function step(k){if(!LV.length)return;const i=state.sel?LV.indexOf(BYR[state.sel]):-1;const j=Math.max(0,Math.min(LV.length-1,i<0?0:i+k));select(LV[j].rank)}
-$('card').addEventListener('click',e=>{const id=e.target.id;if(id==='back')closeCard();else if(id==='prev')step(-1);else if(id==='next')step(1);else if(id==='zoomto')zoomTo(BYR[state.sel]);else if(id==='v3dbtn'){if(HUDQ.matches&&!hudOn())hudShow(BYR[state.sel]);else if(!HUDQ.matches)open3D(BYR[state.sel])}
+$('card').addEventListener('click',e=>{const id=e.target.id;if(id==='back')closeCard(true);else if(id==='prev')step(-1);else if(id==='next')step(1);else if(id==='zoomto')zoomTo(BYR[state.sel]);else if(id==='v3dbtn'){if(HUDQ.matches&&!hudOn())hudShow(BYR[state.sel]);else if(!HUDQ.matches)open3D(BYR[state.sel])}
   const a=e.target.closest('.nll');if(a){e.preventDefault();const ll=a.dataset.ll.split(',').map(Number);notchOff();
     notchMk=L.circleMarker(ll,{radius:11,color:'#e2632b',weight:3,fill:false,interactive:false,pane:'lbl'}).bindTooltip('Tightest section',{permanent:true,direction:'right',offset:[10,0]}).addTo(map);map.setView(ll,Math.max(map.getZoom(),18))}});
 /* ---- keyboard: arrows step through the list, Enter zooms, Esc goes back, / searches ---- */
@@ -1379,7 +1417,7 @@ document.addEventListener('keydown',e=>{
   const t=e.target;if(t.closest&&t.closest('input,textarea,select,.leaflet-container'))return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}
   else if(e.key==='Enter'&&state.sel){e.preventDefault();zoomTo(BYR[state.sel])}
-  else if(e.key==='Escape'&&state.sel)closeCard();
+  else if(e.key==='Escape'&&state.sel)closeCard(true);
   else if(e.key==='/'){e.preventDefault();qopen(true)}
 });
 /* ---- search lives on the map: magnifier opens it, / too ---- */
@@ -1421,7 +1459,11 @@ $('kinds').addEventListener('change',e=>{const v=e.target.dataset.v;if(!v)return
 const TOG=[['short','short'],['pubOnly','pub'],['hideFlag','hideFlag'],['unrev','unrev'],['decAny','decAny'],['decHit','decHit']];
 for(const [id,key] of TOG){$(id).checked=state[key];$(id).addEventListener('change',e=>{state[key]=e.target.checked;draw()})}
 /* ---- help overlay: filter definitions, shortcuts, thresholds, copy reviews ---- */
-const help=o=>{$('help').classList.toggle('on',o);if(o)$('hclose').focus()};
+const help=o=>{$('help').classList.toggle('on',o);if(o){$('hclose').focus();if(typeof helpSpider==='function')helpSpider()}};
+/* How it works: the score chart of the top gorge or the top falls as a worked example */
+function helpSpider(){const k=($('hspseg').querySelector('[aria-pressed=true]')||{}).dataset||{},want=k.k==='f'?['falls','cascade reach']:['gorge','slot canyon','ravine'];
+  const d=D.filter(x=>want.includes(x.kind)&&!x.flag).sort((a,b)=>a.rank-b.rank)[0];$('hspider').innerHTML=d?spider(d).replace('Why it ranks',`${esc(titleOf(d))}: why it ranks`):''}
+$('hspseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('hspseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));helpSpider()});
 $('helpbtn').addEventListener('click',()=>help(true));$('hclose').addEventListener('click',()=>help(false));
 $('help').addEventListener('click',e=>{if(e.target.id==='help')help(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('on')){e.stopImmediatePropagation();help(false)}
