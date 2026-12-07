@@ -40,6 +40,7 @@ Chosen settings (Nic, 2026-12-03): **Manrope** body, **light mode** default (dar
 - Views: Map, Spotlight, Lidar, Aerial (Mixed removed). Clicking Spotlight again swaps it to lidar with an aerial lens.
 - HUD from 1200 px: titled profiles with twirldown notes that fit the panel, a looping walkthrough with play/pause and speed, the 3D camera following the scan around the block center. 3D vertical slider removed (true scale). Locator 2/3 size, bottom right. Parcel owners in a twirldown.
 - Later the same day: 7 sky illumination relief replaces the Esri hillshade in the Map view (`run.py relief`); 9 Slope layer (20° yellow to 60° purple, zoom 12+); 10 How it works at the top of Help, with the score chart of the top gorge or falls as a worked example. Map dots zoom to the feature; back to the list zooms out to the county. Parcel records show in the side pane.
+- Evening: How it works is a five-step tour on the first visit (dots and rings, what lidar is, how they were found with a figure per step, the score chart, getting around); Help reopens it. 3D blocks for river falls cover lip to pool. One type scale (10 11 12 13 14 16 19 22 26 px). On phones the county fits above the bottom sheet. 14 Bedrock 3D: one good local scan found, a CC0 marble specimen from Rutland, shown on marble units (60 candidates); nothing comparable for slate, quartzite or dolostone.
 - Parked: guidebook photos (the site is public; would need Cloudflare Pages with Access first).
 
 ## Tasks, in order
