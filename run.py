@@ -1042,6 +1042,11 @@ SITE_FIELDS = ["rank", "id", "kind", "height_m", "length_m", "sharpest_10m", "ar
                "sga_reach", "sga_stream", "sga_grade", "sga_gorge", "sga_bed", "sga_note", "nic_v", "nic_what", "known", "gnis"]
 
 
+def rings_of(g):
+    """polygon or multipolygon in 4326 to [[ [lat,lon], ... ], ...] rings, holes included"""
+    return [[[round(y, 5), round(x, 5)] for x, y in r.coords] for p in (g.geoms if hasattr(g, "geoms") else [g]) if p.geom_type == "Polygon" for r in [p.exterior, *p.interiors]]
+
+
 def step_site():
     html = open(C.ROOT / "site_template" / "index.html", encoding="utf-8").read()
     html = re.sub(r"const WEXP=[0-9.]+;", f"const WEXP={C.FALLS_WATER_EXP};", html)  # the spider chart mirrors the falls score
@@ -1144,11 +1149,26 @@ def step_site():
     towns = [{"n": r.TOWNNAMEMC, "c": [round(r.geometry.representative_point().y, 4), round(r.geometry.representative_point().x, 4)],
               "g": [[[round(y, 4), round(x, 4)] for x, y in p.exterior.coords] for p in (r.geometry.geoms if r.geometry.geom_type == "MultiPolygon" else [r.geometry])]}
              for r in Tw.itertuples()]
-    # neighboring towns (gray labels) and villages and hamlets (places.json: VCGI geographic names, populated places), for the map's own place labels
-    Tn = vec("towns"); rp = Tn.representative_point(); Tn = Tn[~rp.within(cty) & rp.within(cty.buffer(12000))].to_crs(4326)
-    ntowns = [{"n": r.TOWNNAMEMC, "c": [round(r.geometry.representative_point().y, 4), round(r.geometry.representative_point().x, 4)]} for r in Tn.itertuples()]
+    # villages and hamlets (places.json: VCGI geographic names, populated places), for the map's own place labels
     from pathlib import Path; plp = Path(__file__).with_name("places.json")
     places = [{"n": p["n"], "c": p["c"]} for p in json.load(open(plp, encoding="utf-8"))["places"]] if plp.exists() else []
+    # water drawn at every zoom (Nic, 2026-12-07): VHD streams of order 2 and up and lakes over half a hectare, inside the county (plus 2 km),
+    # merged per name, order and flow type and simplified, so the county view shows the river network the gorges were cut by.
+    # VHD changes rarely; a rerun of `site` picks up a refetch.
+    from shapely.ops import linemerge
+    clip = cty.buffer(2000)
+    St = vec("streams"); St = St[(St.STREAM_ORDER >= 2) & St.FTYPE.isin(["StreamRiver", "ArtificialPath"])]
+    St = St[St.intersects(clip)].copy(); St["geometry"] = St.intersection(clip)
+    St["n"] = St.GNIS_NAME.fillna("").str.strip(); St["i"] = (St.FCODE == 46003).astype(int)
+    water = []
+    for (o, n, i), grp in St.groupby(["STREAM_ORDER", "n", "i"]):
+        m = linemerge([g for geom in grp.geometry for g in (geom.geoms if hasattr(geom, "geoms") else [geom]) if g.geom_type == "LineString"])
+        m = gpd.GeoSeries([m], crs=C.CRS).simplify(12 if o < 4 else 8).to_crs(4326).iloc[0]
+        parts = [p for p in (m.geoms if hasattr(m, "geoms") else [m]) if p.length > 0]
+        water.append({"o": int(o), "n": n, "i": int(i), "g": [[[round(y, 5), round(x, 5)] for x, y in p.coords] for p in parts]})
+    Wb = vec("waterbodies"); Wb = Wb[Wb.intersects(clip) & (Wb.area > 5000)].copy(); Wb["geometry"] = Wb.intersection(clip).simplify(8)
+    Wb = Wb[~Wb.is_empty]; Wb["km2"] = Wb.area / 1e6; Wb = Wb.to_crs(4326)
+    lakes = [{"n": (r.GNIS_NAME or "").strip(), "a": round(r.km2, 4), "g": rings_of(r.geometry)} for r in Wb.itertuples()]
     gbp = Path(__file__).with_name("guidebook_facts.json")
     GBF = json.load(open(gbp, encoding="utf-8")) if gbp.exists() else {}
     # bedrock photos (bedrock_photos.json, Wikimedia Commons, open licences): a formation's own photo if one exists, else one of the same rock type
@@ -1162,7 +1182,7 @@ def step_site():
     ref = dict(
         unitinfo=unitinfo, unit_avg=ref_avg, rockph=BP["photos"],
         gauges=[dict(site=r.site, name=r.name, years=int(r.years), **{q: [float(f"{getattr(r, f'{q}_{m:02d}'):.3g}") for m in range(1, 13)] for q in ("p20", "p50", "p80")})
-                for r in gauge_yields().itertuples()] if (C.WORK / "usgs" / "gauges.csv").exists() else [], towns=towns, town_lines=town_lines, ntowns=ntowns, places=places,
+                for r in gauge_yields().itertuples()] if (C.WORK / "usgs" / "gauges.csv").exists() else [], towns=towns, town_lines=town_lines, places=places, water=water, lakes=lakes,
         # DEC reaches carry their report links and field notes so the map can show them on click
         sga_gorge=lines(L2[L2.InRockGorge == "Yes"].assign(**{k: L2.get(k) for k in ["BedMaterial", "StreamType", "Comments"] if k not in L2}),
                         ["RchID", "SegID", "ProjectName", "BedMaterial", "StreamType", "Comments", "URLPage1", "ReportList", "CorridorPlanA"]),

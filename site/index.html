@@ -18,7 +18,7 @@
   --serif:"Source Serif 4",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"Manrope",system-ui,sans-serif;
   --bg:light-dark(#eeebe3,#121416);--panel:light-dark(#f8f6f0,#1a1d20);--tile:light-dark(#efece4,#22262a);--ink:light-dark(#1d2124,#eceae4);--mute:light-dark(#6b6f6c,#8f9799);--rule:light-dark(#ddd7ca,#2f3539);
   --card2:var(--tile);--hover:light-dark(#efece4,#22262a);
-  --k-falls:#3f86c9;--k-casc:#2f9e93;--k-slot:#a5483a;--k-gorge:#c08a2d;--k-ravine:#7d8f3c;--water:#3f86c9;--terrain:#9a7a55;--ok:#4f9a5f;--flag:#d49a1f;
+  --k-falls:#2a62c4;--k-casc:#2f9e93;--k-slot:#a5483a;--k-gorge:#c08a2d;--k-ravine:#7d8f3c;--water:#3f86c9;--terrain:#9a7a55;--ok:#4f9a5f;--flag:#d49a1f;
   --v-real:#3f9a5c;--v-unsure:#d9a21b;--v-false:#c4493d;--accent:#e2632b;--accent-ink:#fff;
   --fall:var(--k-falls);--gorge:var(--k-gorge);--casc:var(--k-casc);--warn:var(--flag);
   --e1:light-dark(0 1px 2px rgba(60,45,20,.12),0 1px 2px rgba(0,0,0,.35));--e2:light-dark(0 1px 2px rgba(60,45,20,.08),0 2px 6px rgba(0,0,0,.35)),light-dark(0 8px 24px rgba(60,45,20,.12),0 8px 24px rgba(0,0,0,.3));
@@ -103,12 +103,12 @@ body.mapview #map{background:#f3f4f5}
 .leaflet-popup{color-scheme:light}
 .leaflet-popup-content{font:14px/1.45 var(--sans);margin:12px 14px;min-width:220px}
 .leaflet-tooltip{font:600 12.5px var(--sans)}
-.locmap{width:190px;background:var(--chrome-bg);border-radius:var(--chrome-r);box-shadow:var(--chrome-sh);border:2px solid #fff;cursor:pointer;overflow:hidden}
-.locmap .lmap{height:220px}body.popup-on .locmap{visibility:hidden}
-.ltown{font:700 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#1d2326;text-align:center;padding:7px 4px 8px;border-top:1px solid #e4e4e0}
+.locmap{width:127px;background:var(--chrome-bg);border-radius:var(--chrome-r);box-shadow:var(--chrome-sh);border:2px solid #fff;cursor:pointer;overflow:hidden}
+.locmap .lmap{height:147px}body.popup-on .locmap{visibility:hidden}
+.ltown{font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#1d2326;text-align:center;padding:5px 3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #e4e4e0}
 .locmap .leaflet-container,.locmap.leaflet-container{background:#ece9e1}
 .twlbl{background:none;border:0}.twlbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
-@media (max-height:560px){.locmap .lmap{height:150px}}
+@media (max-height:560px){.locmap .lmap{height:100px}}
 @media (max-width:760px),(max-height:440px){.locmap{display:none}}
 .kdef{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.4}
 .unit{margin-top:8px;font-size:13px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--rule);border-radius:var(--r-md);padding:7px 9px}.unit span{color:var(--mute);font-size:12px}.unit .un{margin-top:3px;line-height:1.4}.unit details{margin-top:4px;font-size:12px;color:var(--mute)}.unit summary{cursor:pointer;color:var(--mute);font-weight:400}
@@ -138,7 +138,7 @@ body.mapview #map{background:#f3f4f5}
 .lbl.plc span,[data-base] .lbl.plc span{position:absolute;white-space:nowrap;font:600 12.5px/1 "Source Sans 3","Source Sans Pro",var(--sans);color:#172340;
   text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 4px rgba(255,255,255,.6)}
 .lbl.plc.town span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
-.lbl.plc.nb span{color:#696d81}
+.lbl.plc.wat span,[data-base] .lbl.plc.wat span{color:#2e4a66;font-style:italic;font-weight:600;font-size:12px;letter-spacing:.03em}.lbl.plc.wat.lk span{font-size:12.5px}
 [data-base=aerial] .lbl.plc span{color:#fff;text-shadow:0 0 3px rgba(13,26,53,.9),0 0 2px rgba(13,26,53,.9),0 1px 2px rgba(13,26,53,.8)}
 [data-base=aerial] .lbl.plc.nb span{color:#d3d7e3}
 [data-base=hill] .lbl span{color:#1d2326;text-shadow:0 0 3px #fff,0 0 2px #fff}
@@ -434,7 +434,7 @@ const hillTop=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile
 const canSpot=matchMedia('(hover:hover) and (pointer:fine)').matches;
 /* Map (the default, Nic 2026-12-07): the brand kit's light ground with relief under it, so dots and labels read cleanly.
    Esri world hillshade gives the relief at county scale, the VCGI lidar hillshade takes over from zoom 13. */
-const hsEsri=L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,opacity:.55,zIndex:1,attribution:'Relief: Esri'});
+const hsEsri=L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,opacity:.45,zIndex:1,attribution:'Relief: Esri'});
 const hsLidar=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{minZoom:13,maxZoom:19,maxNativeZoom:19,opacity:.42,zIndex:2});
 const MODES=[['map','Map'],['spot','Spotlight'],['hill','Lidar'],['aerial','Aerial'],['mixed','Mixed']].filter(m=>canSpot||m[0]!=='spot');
 let base='map',base0,spotR=150;try{base0=localStorage.getItem('rutland-falls-base3');spotR=+localStorage.getItem('rutland-falls-spot')||150}catch(e){}
@@ -577,7 +577,7 @@ map.on('moveend',()=>{const c=map.getCenter();history.replaceState(null,'',`#${+
 STRUCT.on('add',()=>{BOUT.addTo(map);loadBldg()});STRUCT.on('remove',()=>{map.removeLayer(BOUT)});
 const REFL={hydro:L.layerGroup(),structs:STRUCT,towns:L.layerGroup(),parcels:L.layerGroup(),trails:L.layerGroup(),prot:L.layerGroup(),sgaG:L.layerGroup(),sgaC:L.layerGroup(),units:L.layerGroup(),known:L.layerGroup(),names:L.layerGroup()};
 /* layer on/off choices are remembered across reloads (localStorage); first visit uses the defaults */
-const LON_KEY='rutland-falls-layers2',LDEF=['parcels','prot'];
+const LON_KEY='rutland-falls-layers3',LDEF=['hydro','parcels','prot'];
 let LON;try{LON=JSON.parse(localStorage.getItem(LON_KEY))}catch(e){}if(!LON||typeof LON!=='object')LON={};
 const lyrOn=k=>k in LON?!!LON[k]:LDEF.includes(k);
 const lyrSave=(k,v)=>{LON[k]=v;try{localStorage.setItem(LON_KEY,JSON.stringify(LON))}catch(e){}};
@@ -609,6 +609,17 @@ map.on('moveend',loadParcels);
    Line width follows stream order; intermittent streams (FCODE 46003) are dashed. */
 const VHD='https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Water_VHDCARTO_';
 let hCtl=null,hTimer=null,HLN=[],hiStream=null;
+/* water leads at every zoom (Nic, 2026-12-07): the stored VHD network (orders 2 and up, lakes) below the roads, kit colors
+   (RRPC Maps: water #a9c3d9, waterlines #6a8cb0, water labels #2e4a66); the live VHD lines add the small streams from zoom 13 */
+const WCOL={fill:'#a9c3d9',line:'#6a8cb0'},HLIVE=L.layerGroup(),WAT=L.layerGroup();REFL.hydro.addLayer(WAT).addLayer(HLIVE);
+map.createPane('water');map.getPane('water').style.zIndex=404;const WR=L.svg({pane:'water'});
+const wW=(o,z)=>Math.max(.6,(o-1)*.65+.3)*(z<=11?1.05:z<=12?1.05:z<=13?1.15:1.3);
+const wMinO=z=>z<=9?5:z<=10?4:z<=11?3:2,wMinA=z=>z<=10?.2:z<=11?.05:0;
+let WREF=null;
+function drawWater(){WAT.clearLayers();if(!WREF)return;const z=map.getZoom(),mo=wMinO(z),ma=wMinA(z);
+  for(const k of WREF.lakes)if(k.a>=ma)L.polygon(k.g,{renderer:WR,pane:'water',stroke:false,fillColor:WCOL.fill,fillOpacity:1,interactive:false}).addTo(WAT);
+  for(const w of WREF.water)if(w.o>=mo)L.polyline(w.g,{renderer:WR,pane:'water',color:WCOL.line,opacity:1,weight:wW(w.o,z),dashArray:w.i&&z>=12?'4 3':null,lineCap:'round',lineJoin:'round',interactive:false}).addTo(WAT)}
+map.on('zoomend',drawWater);
 /* stream popup: what VHD says about it, and the candidates along it (the named stream's loaded segments, or this one segment) */
 function streamPopup(f,ll){
   const p=f.properties,nm=(p.GNIS_NAME||'').trim();
@@ -630,21 +641,21 @@ function loadHydro(){
   clearTimeout(hTimer);
   hTimer=setTimeout(()=>{
     if(!map.hasLayer(REFL.hydro))return;
-    if(map.getZoom()<13){REFL.hydro.clearLayers();return}
+    if(map.getZoom()<13){HLIVE.clearLayers();return}
     const b=map.getBounds();if(hCtl)hCtl.abort();hCtl=new AbortController();
     const q=(f,w)=>new URLSearchParams({where:w||'1=1',geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(5)).join(','),geometryType:'esriGeometryEnvelope',inSR:4326,spatialRel:'esriSpatialRelIntersects',
       outFields:f,returnGeometry:true,outSR:4326,geometryPrecision:6,maxAllowableOffset:map.getZoom()>=16?0.000005:0.00002,resultRecordCount:2000,f:'geojson'});
     const get=(s,f,w)=>fetch(`${VHD}${s}_SP_v1/FeatureServer/0/query?${q(f,w)}`,{signal:hCtl.signal}).then(r=>r.json());
     Promise.all([get('poly','GNIS_NAME,FTYPE,AREASQKM'),get('line','GNIS_NAME,FTYPE,FCODE,STREAM_ORDER',"FTYPE<>'ArtificialPath'")  /* artificial paths are the flow lines drawn through lakes and wide rivers */]).then(([P,Ln])=>{
-      REFL.hydro.clearLayers();
+      HLIVE.clearLayers();
       const tip=p=>`${esc((p.GNIS_NAME||'').trim()||'Unnamed')}<br>${esc((p.FTYPE||'').trim())}${p.STREAM_ORDER?`, order ${p.STREAM_ORDER}`:''}${p.FCODE===46003?', intermittent':p.FCODE===46006?', perennial':''}${p.AREASQKM?`, ${(+p.AREASQKM).toFixed(2)} km²`:''}`;
       HLN=Ln.features||[];
-      L.geoJSON(Ln,{pane:'hydro',renderer:HR,interactive:false,style:f=>{const o=+f.properties.STREAM_ORDER||1;return {color:'#5ec8ff',opacity:.9,weight:Math.min(4,.8+o*.55),dashArray:f.properties.FCODE===46003?'5 4':null}}}).addTo(REFL.hydro);
+      L.geoJSON(Ln,{pane:'water',renderer:WR,interactive:false,style:f=>{const o=+f.properties.STREAM_ORDER||1;return {color:WCOL.line,opacity:1,weight:wW(o,map.getZoom()),dashArray:f.properties.FCODE===46003?'5 4':null}}}).addTo(HLIVE);
       /* an invisible 14 px line on top of each stream, so thin streams are easy to hover and click */
       L.geoJSON(Ln,{pane:'hydro',renderer:HR,style:{color:'#000',opacity:0,weight:14},
-        onEachFeature:(f,l)=>{l.bindTooltip(tip(f.properties),{sticky:true});l.on('click',e=>{L.DomEvent.stopPropagation(e);streamPopup(f,e.latlng)})}}).addTo(REFL.hydro);
+        onEachFeature:(f,l)=>{l.bindTooltip(tip(f.properties),{sticky:true});l.on('click',e=>{L.DomEvent.stopPropagation(e);streamPopup(f,e.latlng)})}}).addTo(HLIVE);
       /* polygons after lines, so lakes and wide rivers sit on top of the lines through them (Nic) */
-      L.geoJSON(P,{pane:'hydro',renderer:HR,style:{color:'#8fd3ff',weight:1.2,fillColor:'#2f8fd8',fillOpacity:.45},onEachFeature:(f,l)=>l.bindTooltip(tip(f.properties),{sticky:true})}).addTo(REFL.hydro);
+      L.geoJSON(P,{pane:'water',renderer:WR,interactive:false,style:{stroke:false,fillColor:WCOL.fill,fillOpacity:1},onEachFeature:(f,l)=>l.bindTooltip(tip(f.properties),{sticky:true})}).addTo(HLIVE);
     }).catch(()=>{});
   },250);
 }
@@ -681,7 +692,7 @@ function parcelInfo(span,popup){
 /* locator map: county and town lines, the current view, and the town the view is centered on (shaded and named),
    so a zoom into unlabeled woods still says where you are. Hidden only on phones. */
 let LM=null,LMbox=null,LMpt=null,LMtown=null,TPOLY=[];
-const locCtl=L.control({position:'bottomleft'});
+const locCtl=L.control({position:'bottomright'});  /* 2/3 size, bottom right (Nic, 2026-12-07) */
 locCtl.onAdd=()=>{const d=L.DomUtil.create('div','locmap');d.innerHTML='<div class="lmap"></div><div class="ltown" id="ltown"></div>';L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d};
 locCtl.addTo(map);
 const rings=g=>typeof g[0][0]==='number'?[g]:g.flatMap(rings);
@@ -720,7 +731,7 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   L.polygon(R.county,{renderer:RR,pane:'ctx',fill:false,color:'#fff',weight:2.5,dashArray:'10 6',opacity:.9,interactive:false}).addTo(map);
   if(HASH.length===3)map.setView([HASH[1],HASH[2]],HASH[0]);else map.fitBounds(L.polygon(R.county).getBounds());
   /* public land: one merged shape drawn (single fill, one outer edge), the named shapes on top invisible, only for the hover name */
-  if(R.prot_all)L.polygon(R.prot_all,{renderer:RR,pane:'ctx',stroke:false,fillColor:'#8cc56a',fillOpacity:.3,interactive:false}).addTo(REFL.prot);
+  if(R.prot_all)L.polygon(R.prot_all,{renderer:RR,pane:'ctx',stroke:false,fillColor:'#8cc56a',fillOpacity:.22,interactive:false}).addTo(REFL.prot);  /* lighter so water leads */
   for(const p of R.prot)L.polygon(p.g,{renderer:RR,pane:'ctx',stroke:false,fillOpacity:0,fill:true,...(R.prot_all?{}:{stroke:true,color:'#5fd068',weight:1,opacity:.3,fillColor:'#5fd068',fillOpacity:.22})}).bindTooltip(esc(p.NAME),{sticky:true}).addTo(REFL.prot);
   const TRL=[],TRC=[];
   for(const t of (R.trails||[]))for(const g of t.g){
@@ -745,15 +756,27 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   /* labels only inside the county (Nic, 2026-12-07): even-odd ray test against the county rings */
   const CRS=R.county?rings(R.county):[],inCo=c=>{if(!CRS.length)return true;let k=false;const y=c[0],x=c[1];
     for(const r of CRS)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[0]>y)!==(b[0]>y)&&x<(b[1]-a[1])*(y-a[0])/(b[0]-a[0])+a[1])k=!k}return k};
+  WREF={water:R.water||[],lakes:R.lakes||[]};drawWater();
+  /* one label per named river (its longest stretch inside the county) and per named lake */
+  const WRIV=Object.values((R.water||[]).filter(w=>w.n).reduce((m,w)=>{for(const g of w.g){const c=g.filter(q=>inCo(q));if(c.length>1&&(!m[w.n]||c.length>m[w.n].g.length))m[w.n]={n:w.n,o:Math.max(w.o,(m[w.n]||{}).o||0),g:c}}return m},{})).sort((a,b)=>b.o-a.o||b.g.length-a.g.length);
+  const WLAKE=(R.lakes||[]).filter(k=>k.n).map(k=>{const r=k.g[0];return {n:k.n.replace(/^(.*), (.+)$/,'$2 $1'),a:k.a,c:[r.reduce((s,q)=>s+q[0],0)/r.length,r.reduce((s,q)=>s+q[1],0)/r.length]}}).sort((a,b)=>b.a-a.a);
   const PL=L.layerGroup().addTo(map),TWN=new Set([...(R.towns||[]),...(R.ntowns||[])].map(t=>t.n.toLowerCase()));
   /* county towns first, then villages; a label that would overlap one already placed is skipped */
   const plz=()=>{const z=map.getZoom(),box=[];PL.clearLayers();
-    const put=(c,n,cls,w,h)=>{const p=map.latLngToContainerPoint(c),b=[p.x-w/2-4,p.y-h/2-3,p.x+w/2+4,p.y+h/2+3];
-      if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return;box.push(b);
-      L.marker(c,{pane:'placelbl',interactive:false,keyboard:false,icon:lab(n,cls)}).addTo(PL)};
+    const put=(c,n,cls,w,h,a)=>{const p=map.latLngToContainerPoint(c),b=[p.x-w/2-4,p.y-h/2-3,p.x+w/2+4,p.y+h/2+3];
+      if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;box.push(b);
+      L.marker(c,{pane:'placelbl',interactive:false,keyboard:false,icon:lab(n,cls,a)}).addTo(PL);return true};
     if(z<=13){for(const t of (R.towns||[]))put(t.c,t.n,'plc town',t.n.length*10.2,14)}
+    if(map.hasLayer(REFL.hydro)){
+      /* lakes over half a km² from zoom 11, then rivers along their longest stretch in the county, tilted with the line */
+      if(z>=11)for(const k of WLAKE)if(k.a>=(z>=13?.05:.5)&&inCo(k.c))put(k.c,k.n,'plc wat lk',k.n.length*6.4,13);
+      const mo=z>=13?2:z>=12?3:z>=10?4:9;
+      const SZ=map.getSize();
+      for(const r of WRIV)if(r.o>=mo){const P=r.g.map(q=>map.latLngToContainerPoint(q)),V=P.map((q,i)=>i).filter(i=>P[i].x>60&&P[i].y>40&&P[i].x<SZ.x-60&&P[i].y<SZ.y-40);if(!V.length)continue;  /* the part of the river in view */
+        for(const f of [.5,.35,.65,.2,.8]){const m=V[Math.floor(V.length*f)],a0=P[Math.max(0,m-3)],a1=P[Math.min(P.length-1,m+3)];  /* middle first, then off to the sides if a town name is there */
+          let a=Math.atan2(a1.y-a0.y,a1.x-a0.x)*180/Math.PI;if(a>90)a-=180;if(a<-90)a+=180;if(Math.abs(a)>60)a=0;if(put(r.g[m],r.n,'plc wat',r.n.length*6.2,13,a))break}}}
     if(z>=12)for(const p of (R.places||[]))if(inCo(p.c)&&!(z<=13&&TWN.has(p.n.toLowerCase())))put(p.c,p.n,'plc',p.n.length*6.6,13)};
-  map.on('zoomend',plz);plz();
+  map.on('zoomend',plz);map.on('moveend',()=>{if(map.getZoom()>=12)plz()});REFL.hydro.on('add remove',plz);plz();  /* river names follow the view when zoomed in */
   for(const t of (R.town_lines||[]))for(const g of t.g){
     L.polyline(g,{renderer:RR,pane:'ctx',color:'#fff',weight:4.5,opacity:.55,interactive:false}).addTo(REFL.towns);
     L.polyline(g,{renderer:RR,pane:'ctx',color:'#1d1d1d',weight:1.8,dashArray:'8 4 2 4',opacity:.95,interactive:false}).addTo(REFL.towns)}
@@ -764,7 +787,7 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   for(const n of R.names)L.circleMarker([n.lat,n.lon],{renderer:RR,pane:'ctx',radius:5,color:'#fff',weight:1.5,fillColor:'#7b3fa0',fillOpacity:1}).bindTooltip(`${esc(n.n)} (${esc(n.t)}, GNIS)`).addTo(REFL.names);
 }).catch(()=>{});
 /* ---- layer panel: collapsed to one button so it doesn't cover the map; open state remembered ---- */
-const LYR=[['hydro','<span style="color:#3fa9f5">≈</span> Streams and water (VHD)','zoom 13+; dashed = intermittent; width = stream order',0],
+const LYR=[['hydro','<span style="color:#6a8cb0">≈</span> Streams and water (VHD)','small streams from zoom 13; dashed = dry part of the year',0],
   ['structs','<span style="color:#ff9628;text-shadow:0 0 4px #ff9628">●</span> Structures','zoom 15+; rings at 330 ft and 820 ft (orange = homes); outlines at 16+',1],
   ['parcels','<span style="color:#ff4fd8">▢</span> Parcel lines','zoom 15+; click one for the grand list record',1],
   ['prot','<span style="color:#2e9a3a">■</span> Public land with access','',1],
@@ -785,7 +808,7 @@ const lc=L.control({position:'topright'});lc.onAdd=()=>{const d=L.DomUtil.create
 setBase(base0||'map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const KIND={'slot canyon':['Slot canyon','var(--k-slot)','#c25a48'],'gorge':['Gorge','var(--k-gorge)','#d9a03a'],'ravine':['Ravine','var(--k-ravine)','#9bb04c'],'falls':['Falls','var(--k-falls)','#5aa2e6'],'cascade reach':['Cascade reach','var(--k-casc)','#3fbcae']};
+const KIND={'slot canyon':['Slot canyon','var(--k-slot)','#c25a48'],'gorge':['Gorge','var(--k-gorge)','#d9a03a'],'ravine':['Ravine','var(--k-ravine)','#9bb04c'],'falls':['Falls','var(--k-falls)','#2f6fe0'],'cascade reach':['Cascade reach','var(--k-casc)','#3fbcae']};
 const FLOWS=['year-round likely','seasonal','wet-weather only'];
 /* shortlist: falls and cascades need water and drop together (config.SHORTLIST, kept in step by run.py site).
    Tuned so every guidebook falls the lidar found stays in; the smallest are Gully Brook upper (4.3 m on 4.2 km²) and Branch Brook (11.6 m on 0.69 km²) */
@@ -1266,10 +1289,10 @@ function verdicts(){if(!lgV)return;lgV.clearLayers();
     let r=radOf(d)+.6;for(const q of R0){r+=1+q.w/2;lgV.addLayer(L.circleMarker([d.lat,d.lon],{renderer:RCR,pane:'reach',radius:r,color:q.c,weight:q.w,dashArray:q.da,fill:false,interactive:false}));r+=q.w/2}}}
 /* every dot that passes the filters shows at every zoom; the selection always shows */
 const tierLim=()=>Infinity;  /* every dot that passes the filters shows at every zoom (Nic, 2026-12-07) */
-/* gorge reaches as lines from zoom 12 (at county scale they are shorter than the dot) */
+/* gorge reaches as lines at every zoom */
 /* close in, the line goes thin and dashed so the channel in the lidar or aerial stays visible under it (Nic) */
-function reachZoom(){if(!lgR)return;const z=map.getZoom();if(z<12){map.removeLayer(lgR);return}lgR.addTo(map);
-  const s=z>=15?{weight:2.5,opacity:.75,dashArray:'4 7'}:z>=14?{weight:3,opacity:.7,dashArray:null}:{weight:3.5,opacity:.85,dashArray:null};
+function reachZoom(){if(!lgR)return;const z=map.getZoom();lgR.addTo(map);  /* every zoom now, so the cut reaches read along the rivers (Nic, 2026-12-07) */
+  const s=z>=15?{weight:2.5,opacity:.75,dashArray:'4 7'}:z>=14?{weight:3,opacity:.7,dashArray:null}:z>=12?{weight:3.5,opacity:.85,dashArray:null}:{weight:4.5,opacity:.95,dashArray:null};
   lgR.eachLayer(l=>{if(l.options.weight!==s.weight||l.options.dashArray!==s.dashArray)l.setStyle(s)})}
 map.on('zoomend',reachZoom);
 let LV=[],tierN=-1;
@@ -1399,13 +1422,13 @@ $('help').addEventListener('click',e=>{if(e.target.id==='help')help(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('on')){e.stopImmediatePropagation();help(false)}
   else if(e.key==='?'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();help(true)}},true);
 const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.create('div','legend');
-  d.innerHTML='<i style="width:10px;height:10px;border-radius:50%;background:#c0552f;box-shadow:0 0 0 1.2px #121516"></i>Dot size = rank score<br><i style="width:16px;height:4px;border-radius:2px;background:#c0552f"></i>Gorge reach (zoom in)';return d};leg.addTo(map);
+  d.innerHTML='<i style="width:10px;height:10px;border-radius:50%;background:#c0552f;box-shadow:0 0 0 1.2px #121516"></i>Dot size = rank score<br><i style="width:16px;height:4px;border-radius:2px;background:#c0552f"></i>Gorge reach';return d};leg.addTo(map);
 fetch('owners.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{OWN=o||{};for(const v of Object.values(OWN))for(const x of v)if(x.span)SPANOWN[x.span]=x.o})
   .then(()=>fetch('candidates.json')).then(r=>r.json()).then(j=>{D=j;MAXS=Math.max(...D.map(d=>d.score||0))||1;for(const d of D){BYR[d.rank]=d;d.access=d.access||'';d.flow=d.flow||'';const id=idOf(d);if(d.nic_v&&!(REV[id]&&REV[id].v))REV[id]=Object.assign(REV[id]||{},{v:d.nic_v,what:d.nic_what||'',rank:d.rank,kind:d.kind,ht_ft:ft(d.height_m)})}saveRev();draw()})
   .catch(()=>{$('count').textContent='Could not load candidates.'});
 /* ---- desktop HUD: on wide screens with a mouse, picking a candidate docks the 3D view and the profiles over the map,
    then a cursor sweeps down the stream profile once (cross-sections, map dot and 3D marker follow) while the model turns ---- */
-const HUDQ=matchMedia('(min-width:1280px) and (hover:hover)');
+const HUDQ=matchMedia('(min-width:1200px) and (hover:hover)');  /* 1200: a 1920 screen at 150% scaling is about 1270 CSS px */
 const hudOn=()=>document.body.classList.contains('hudon');
 let hudT=null;
 function hudShow(d){if(!HUDQ.matches)return;

@@ -32,6 +32,7 @@ LAYERS = {  # name: (url, where)
     "county":     (f"{BASEMAP}/22", "CNTYNAME='RUTLAND'"),
     "towns":      (f"{BASEMAP}/20", "1=1"),
     "streams":    (f"{VCGI}/FS_VCGI_OPENDATA_Water_VHDCARTO_line_SP_v1/FeatureServer/0", "1=1"),
+    "waterbodies": (f"{VCGI}/FS_VCGI_OPENDATA_Water_VHDCARTO_poly_SP_v1/FeatureServer/0", "1=1"),  # lakes, ponds, wide rivers (map only)
     "roads_pub":  (f"{BASEMAP}/16", "1=1"),
     "roads_priv": (f"{BASEMAP}/17", "1=1"),
     "rail":       (f"{BASEMAP}/19", "1=1"),
