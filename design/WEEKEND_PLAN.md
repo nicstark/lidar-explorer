@@ -35,6 +35,12 @@ Chosen settings (Nic, 2026-12-03): **Manrope** body, **light mode** default (dar
 - 10 Flow: built, then removed at Nic's request (unclear to read). The plain month bars stay. Code is in commit 378ce07 if it comes back.
 - HUD (desktop, 1280 px and wider): picking a candidate docks the 3D view and the lidar profiles over the right of the map. The model turns slowly until you drag it; a cursor sweeps once down the stream profile, and the cross-section, the map dot and an orange line on the 3D model follow it. Hovering the profile drives the same marker. × or Esc closes it.
 
+- Map restyle from the RRPC design kit: VCGI E911 roads and the map's own place labels (county only), merged public land, county mask, a light Map view as the default. Profile tool removed. Guidebook stars replaced by a gold ring; review and guidebook rings sit 1 px outside the dot. Every dot shows at every zoom in its type color.
+- Water first: stored VHD rivers (order 2 and up) and lakes in the kit's water colors at every zoom, multiplied over the terrain and fading over lidar; italic river and lake names; gorge reaches at every zoom; falls a stronger blue. Water slider removed (every candidate shows).
+- Views: Map, Spotlight, Lidar, Aerial (Mixed removed). Clicking Spotlight again swaps it to lidar with an aerial lens.
+- HUD from 1200 px: titled profiles with twirldown notes that fit the panel, a looping walkthrough with play/pause and speed, the 3D camera following the scan around the block center. 3D vertical slider removed (true scale). Locator 2/3 size, bottom right. Parcel owners in a twirldown.
+- Parked: guidebook photos (the site is public; would need Cloudflare Pages with Access first).
+
 ## Tasks, in order
 
 1. **Rerun the pipeline first** (`python run.py rivers notch score known site`) so the merged features, order-3 falls and "tributary of" names are in the data being styled.
