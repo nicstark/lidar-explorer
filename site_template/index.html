@@ -91,6 +91,11 @@ aside.detail #card{display:block}aside.detail .filters,aside.detail ol,aside.det
 .note{font-size:12.5px;color:color-mix(in srgb,var(--v-false) 80%,var(--ink));margin-top:6px}
 .vt{font:600 11px var(--mono);padding:2px 7px;border-radius:999px;margin-left:6px;color:#fff;vertical-align:1px}
 .vt.real{background:var(--v-real)}.vt.false{background:var(--v-false)}.vt.unsure{background:var(--v-unsure)}
+/* list dot carries the review like the map does (Nic, 2026-12-07): green ring for real, dashed amber for unsure, faded for false */
+.dot.v-real,.dot.v-unsure{margin:0 9px 0 3px}
+.dot.v-real{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--v-real)}
+.dot.v-unsure{box-shadow:none;outline:2px dashed var(--v-unsure);outline-offset:2px}
+.dot.v-false{opacity:.35;box-shadow:0 0 0 1.5px var(--v-false)}
 .revbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .revbar button{font:600 13px var(--sans);min-height:36px;padding:4px 14px;border-radius:var(--r-md);border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:transform .18s var(--spring),background .18s}
 #copyOut{width:100%;min-height:110px;font:12px/1.4 var(--mono);display:none;margin-top:6px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r-sm)}
@@ -1216,7 +1221,7 @@ function draw(){
 }
 /* ---- list: rows built in pages of 150 as you scroll ---- */
 const PAGE=150;let shown=0;
-const rowHTML=d=>`<li><button data-r="${d.rank}" class="${state.sel===d.rank?'on':''}"><span class="rk">#${d.rank}</span><span><span class="nm"><span class="dot" style="background:${KIND[d.kind][1]}"></span>${esc(titleOf(d))}${marksOf(d)}</span><span class="mt">${subOf(d)}${d.flag?` · <span class="flag">${esc(d.flag)}</span>`:''}</span></span><span class="ht">${ft(d.height_m)} ft${(REV[idOf(d)]||{}).v?`<span class="vt ${REV[idOf(d)].v}">${REV[idOf(d)].v}</span>`:''}</span></button></li>`;
+const rowHTML=d=>`<li><button data-r="${d.rank}" class="${state.sel===d.rank?'on':''}"><span class="rk">#${d.rank}</span><span><span class="nm"><span class="dot${(REV[idOf(d)]||{}).v?' v-'+REV[idOf(d)].v:''}" style="background:${KIND[d.kind][1]}"></span>${esc(titleOf(d))}${marksOf(d)}</span><span class="mt">${subOf(d)}${d.flag?` · <span class="flag">${esc(d.flag)}</span>`:''}</span></span><span class="ht">${ft(d.height_m)} ft</span></button></li>`;
 function renderList(){const ol=$('list'),st=ol.scrollTop,n=Math.max(PAGE,shown);ol.innerHTML='';shown=0;more(n);ol.scrollTop=st}
 function more(n=PAGE){if(shown>=LV.length)return;$('list').insertAdjacentHTML('beforeend',LV.slice(shown,shown+n).map(rowHTML).join(''));shown=Math.min(LV.length,shown+n)}
 function refreshList(){LV=D.filter(d=>visible(d));updateCounts(LV);renderList()}
