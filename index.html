@@ -345,7 +345,6 @@ aside.detail #count{display:none}
 .wlz{stroke:var(--accent);stroke-width:1;opacity:0;animation:wlz 2.4s var(--ease) infinite}@keyframes wlz{0%{opacity:0}15%{opacity:.55}60%{opacity:.3}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.wlz{animation:none;opacity:.35}}
 .wfound{grid-template-columns:repeat(2,minmax(0,1fr))!important}.wfound svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:8px;margin-bottom:6px}
-.r3dv{aspect-ratio:4/3;border-radius:var(--r-md,10px);overflow:hidden;background:#1b1d22;margin-top:6px}.r3dv iframe{width:100%;height:100%;border:0;display:block}.r3dc{font-size:12px;color:var(--mute);margin:6px 0 0}
 .tourbtn{all:unset;cursor:pointer;display:block;margin:12px 0 2px;padding:9px 14px;border-radius:var(--r-md,10px);background:var(--tile);font:600 14px var(--sans)}.tourbtn:hover{background:color-mix(in srgb,var(--accent) 14%,var(--tile))}
 .hsteps{list-style:none;margin:4px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:hs}
 .hsteps li{counter-increment:hs;background:var(--tile);border-radius:var(--r-md,10px);padding:9px 10px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35}
@@ -988,16 +987,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.gal .gnav butto
 function rockFigs(U){
   const P=(U&&U.ph||[]).map(k=>RPH[k]).filter(Boolean);if(!P.length)return '';
   const t=(U.types||'').split(',')[0];
-  return `<div class="rph"><div class="rphh">${U.phown?'This formation':`What ${esc(t)} looks like (not this exact unit)`}</div>${gallery(P)}${rock3D(U)}</div>`;
+  return `<div class="rph"><div class="rphh">${U.phown?'This formation':`What ${esc(t)} looks like (not this exact unit)`}</div>${gallery(P)}</div>`;
 }
-/* 3D rock specimens (plan item 14): only where a good scan of local rock exists. So far one: a CC0 scan of marble from Rutland.
-   The Sketchfab viewer loads only when the twirldown is opened. */
-const ROCK3D=[{re:/marble/i,id:'53523b1c29c145a99035fcb3347aa76f',t:'Marble from Rutland, Vermont, 8.5 cm',by:'Digital Atlas of Ancient Life, Paleontological Research Institution',lic:'CC0'}];
-function rock3D(U){const ty=(U&&U.types||'').split(',')[0],m=ROCK3D.find(x=>x.re.test(ty));if(!m)return '';
-  return `<details class="tw r3d"><summary>3D specimen</summary><div class="r3dv" data-src="https://sketchfab.com/models/${m.id}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark=0&ui_controls=0&ui_stop=0"></div>
-    <p class="r3dc">${esc(m.t)}. ${esc(m.by)}, <a href="https://sketchfab.com/3d-models/${m.id}" target="_blank" rel="noopener">${m.lic}</a>. Formation not recorded.</p></details>`}
-document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('r3d')||!d.open)return;const v=d.querySelector('.r3dv');
-  if(v&&!v.firstChild)v.innerHTML=`<iframe title="3D rock specimen" src="${v.dataset.src}" allow="autoplay; fullscreen; xr-spatial-tracking" loading="lazy"></iframe>`},true);
 function guideBlock(d){
   if(!d.known)return '';const seen=new Set(),E=[];
   for(const n of d.known.split(' / '))for(const k of GBK)if((k.name===n||gbBase(k.name)===n)&&!seen.has(k.name)){seen.add(k.name);E.push(k)}
