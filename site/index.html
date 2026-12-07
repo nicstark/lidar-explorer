@@ -1255,7 +1255,8 @@ async function loadProfiles(d){
     const showSec=s=>{xsLine(s.line);chart($('pxs'),s.rows,{base:bedZ(s.rows,XSH),baseLbl:'above the bed',marks:[{d:bedD(s.rows,XSH),t:'bed'}],person:{d:bedD(s.rows,XSH),z:bedZ(s.rows,XSH)},h:160,zr:s.bz!=null?[s.bz-C.below,s.bz+C.above]:[s.lo,s.lo+C.span],label:'Cross-section',
       note:`<b style="color:var(--ink)">Across the channel</b>, height above the bed, ${ft(s.d-C.bed[0].d)} ft along the stream, ${ft(XSH)} ft each side, same vertical scale throughout${C.lock?'. <b style="color:var(--accent)">Locked</b>: click the stream profile to unlock':''}`})};
     const k0=C.mk.length?C.mk[0].d:null,hl=Math.max(10,(+d.length_m||20)/2+5);
-    const span=d.pts?{a:C.bed[0].d+60,b:C.bed[C.bed.length-1].d-60,t:KIND[d.kind][0].toLowerCase()}:k0!=null?{a:k0-hl,b:k0+hl,t:KIND[d.kind][0].toLowerCase()}:null;
+    const span=d.pts?{a:C.bed[0].d+60,b:C.bed[C.bed.length-1].d-60,t:KIND[d.kind][0].toLowerCase()}:k0!=null&&d.dn_m!=null?{a:k0-(+d.up_m||0)-5,b:k0+(+d.dn_m)+5,t:KIND[d.kind][0].toLowerCase()}  /* river falls: their own top and bottom (Sutherland, Nic 2026-12-07) */
+      :k0!=null?{a:k0-hl,b:k0+hl,t:KIND[d.kind][0].toLowerCase()}:null;
     const drawBed=()=>chart($('pbed'),C.bed,{span,step:true,marks:C.lock?[...C.mk,{d:C.lock.d,t:'🔒 '+ft(C.lock.d-C.bed[0].d)+' ft'}]:C.mk,label:'Stream bed profile',
       note:`<b style="color:var(--ink)">Along the stream</b>, elevation above sea level, downstream to the right${dropTxt(C.bed,!!d.pts)}${d.pts?'':C.traced?' (follows the channel traced on the lidar)':' (follows the VHD stream line, snapped to the lowest lidar point nearby)'}${C.lock?'':'. Hover to follow the spot on the map and in 3D; click to lock the cross-section'}`,
       onHover:r=>{if(C.lock)return;const s=nearSec(r);if(s&&s!==C.cur){C.cur=s;showSec(s)}v3Mark(r.ll,s&&s.line)},

@@ -897,7 +897,7 @@ def falls_lines(M):
     follow the real channel instead of the nearest VHD line. Cached by location in work/falls_lines.csv."""
     import requests, concurrent.futures as cf
     f = C.WORK / "falls_lines_d8.csv"
-    have = pd.read_csv(f).drop_duplicates("key").set_index("key").wkt.to_dict() if f.exists() else {}
+    have = pd.read_csv(f).drop_duplicates("key", keep="last").set_index("key").wkt.to_dict()  # newest wins: the river pass rewrites its lines if f.exists() else {}
     need = [i for i in range(len(M)) if not (isinstance(M.line.iloc[i], str) and M.line.iloc[i]) and nkey(M.geometry.iloc[i]) not in have]
     if need:
         log("routing", len(need), "falls and cascade channels"); pool = cf.ThreadPoolExecutor(6); t0 = time.time()
@@ -1011,11 +1011,17 @@ def step_rivers():
             j = a + int(np.argmax(d10)); sharp = float(d10.max()) * 10 / (s10 * Rv["step"])
             if h < Rv["min_h"] or sharp < Rv["min_sharp"]: continue
             c = min(j + s10 // 2, len(b) - 1); P = Point(b.x[c], b.y[c]); ln = (e - a) * Rv["step"]; casc = sub * Rv["step"] > Rv["cascade_m"]
-            dm = L.project(P); half = max(Rv["line_m"], ln / 2 + 60)
-            seg = substring(L, max(dm - half, 0), min(dm + half, L.length))
+            # the line runs from 60 m above the run's top to 60 m below its bottom (at least line_m each way), so the profile
+            # shows the whole falls; it was centered on the dot before and stopped short below tall falls like Sutherland
+            dm = L.project(P); up = max(Rv["line_m"], (c - a) * Rv["step"] + 60); dn = max(Rv["line_m"], (e - c) * Rv["step"] + 60)
+            if flip: up, dn = dn, up   # the chain runs upstream here, so its 'before' side is downstream
+            seg = substring(L, max(dm - up, 0), min(dm + dn, L.length))
+            h0 = max(Rv["line_m"], ln / 2 + 60); aseg = substring(L, max(dm - h0, 0), min(dm + h0, L.length))  # drainage area on the old window, so scores don't move
             if flip: seg = type(seg)(list(seg.coords)[::-1])
-            out.append(dict(kind="cascade reach" if casc else "falls", height_m=round(float(h), 1), length_m=int(ln),
-                            sharpest_10m=round(sharp, 1), area_km2=max(river_area(seg), river_area(substring(L, dm, L.length) if flip else substring(L, 0, dm)) if dm > 10 and L.length - dm > 10 else 0), inc25=np.nan, wall_deg=np.nan,
+            # up_m / dn_m: where the run starts and ends along the river, from the dot (the steepest 10 m). The map shades
+            # that span on the bed profile; centering it on the dot cut Sutherland Falls off halfway down (Nic, 2026-12-07).
+            out.append(dict(kind="cascade reach" if casc else "falls", height_m=round(float(h), 1), length_m=int(ln), up_m=int((c - a) * Rv["step"]), dn_m=int((e - c) * Rv["step"]),
+                            sharpest_10m=round(sharp, 1), area_km2=max(river_area(aseg), river_area(substring(L, dm, L.length) if flip else substring(L, 0, dm)) if dm > 10 and L.length - dm > 10 else 0), inc25=np.nan, wall_deg=np.nan,
                             road_m=int(P.distance(roads)), pit=False, z_top=float(zr[a]), line="", tile="river", river_line=seg.wkt, geometry=P))
     G = gpd.GeoDataFrame(out, geometry="geometry", crs=C.CRS)
     # The 10 m routing covers the county only, so a river entering from outside reads low (Otter Creek at Proctor: about
@@ -1037,7 +1043,7 @@ def step_rivers():
 
 
 # fields the map reads; everything else stays in out/candidates.gpkg
-SITE_FIELDS = ["rank", "id", "kind", "height_m", "length_m", "sharpest_10m", "area_km2", "inc25", "wall_deg", "road_m", "width75", "slot_frac", "slot_m", "notch_m", "notch_w30", "notch_w18", "notch_w3", "notch_wall", "notch_lat", "notch_lon", "was_kind", "src", "stream", "falls_in", "absorbed", "qg", "qw",
+SITE_FIELDS = ["rank", "id", "kind", "height_m", "length_m", "up_m", "dn_m", "sharpest_10m", "area_km2", "inc25", "wall_deg", "road_m", "width75", "slot_frac", "slot_m", "notch_m", "notch_w30", "notch_w18", "notch_w3", "notch_wall", "notch_lat", "notch_lon", "was_kind", "src", "stream", "falls_in", "absorbed", "qg", "qw",
                "flag", "note", "flow", "score", "land", "access", "town", "rock_in", "rock_unit", "outcrops_100m",
                "sga_reach", "sga_stream", "sga_grade", "sga_gorge", "sga_bed", "sga_note", "nic_v", "nic_what", "known", "gnis"]
 
@@ -1075,7 +1081,8 @@ def step_relief():
                 x0 = -R + x * t; y1 = R - y * t
                 dst = np.full((256, 256), 255, np.uint8)
                 reproject(g, dst, src_transform=src.transform, src_crs=src.crs, dst_transform=from_bounds(x0, y1 - t, x0 + t, y1, 256, 256),
-                          dst_crs="EPSG:3857", resampling=Resampling.bilinear if z >= 13 else Resampling.average, src_nodata=None, dst_nodata=None)
+                          dst_crs="EPSG:3857", resampling=Resampling.bilinear if z >= 13 else Resampling.average, src_nodata=None, dst_nodata=255,
+                          init_dest_nodata=True)  # outside the DEM stays white; with no nodata GDAL filled it black (gray band zoomed out)
                 if dst.min() >= 250: continue
                 f = out / str(z) / str(x); f.mkdir(parents=True, exist_ok=True)
                 Image.fromarray(dst, "L").save(f / f"{y}.jpg", quality=80, optimize=True); count += 1
