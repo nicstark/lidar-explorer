@@ -1,0 +1,137 @@
+{
+  "_about": "Short facts for the New England Waterfalls entries in known_falls.csv, in our own words, read from each entry's web page on 2026-12-06. No guidebook text or photos. Photos are openly licensed Wikimedia Commons files, shown from Commons with credit. Keys match the name column of known_falls.csv.",
+  "Gully Brook Falls (lower)": {
+    "height": "About 40 ft: a cascade, then a 25 ft plunge",
+    "walk": "No trail. About 0.3 mi downstream of the upper falls, by bushwhack and scramble",
+    "access": "Bird Mountain WMA (state land). No swimming spot",
+    "season": "May to October",
+    "rating": 4
+  },
+  "Gully Brook Falls (upper)": {
+    "height": "About 25 ft, mostly a narrow 20 ft gorge ending in a small plunge into a pool",
+    "walk": "Short and fairly easy, close to the road, no marked trail",
+    "access": "Bird Mountain WMA (state land). Fair swimming in the pool",
+    "season": "May to October",
+    "rating": 4
+  },
+  "Branch Brook Falls": {
+    "height": "A 7 ft horsetail with about 12 ft of cascades below",
+    "walk": "0.6 mi each way on the blue-blazed Healdville Trail, about 300 ft of climb",
+    "access": "Okemo State Forest, parking at the end of Station Road. No swimming",
+    "season": "May and June; a small brook that runs low later",
+    "rating": 1.5
+  },
+  "Bully Brook Cascade": {
+    "height": "About 60 ft in two parts with a pothole between; the lower part is a 30 ft horsetail into a pool",
+    "walk": "Short bushwhack and a fairly steep scramble from the White Rocks trailhead",
+    "access": "White Rocks area, Green Mountain National Forest. Good pool if you can reach it safely",
+    "season": "May to October",
+    "rating": 4,
+    "note": "Sits in a gorge with walls around 80 ft high"
+  },
+  "Carver Falls (lower)": {
+    "height": "About 80 ft in all; the lower falls is about 50 ft",
+    "walk": "Under 0.1 mi, but the path down to the lower view is rough with steep drop-offs",
+    "access": "Green Mountain Power hydro land, open to visitors. Park at the pull-off on Carvers Falls Lane (New York side) and keep the gate clear. No swimming",
+    "season": "April to November; flow depends on the dam",
+    "rating": 3
+  },
+  "Carver Falls (upper falls and dam)": {
+    "height": "Upper falls just below the dam; height not given separately",
+    "walk": "Under 0.1 mi to an accessible viewing deck",
+    "access": "Green Mountain Power hydro land, open to visitors. No swimming",
+    "season": "April to November; flow depends on the dam",
+    "rating": 3
+  },
+  "Cascades On The Poultney River": {
+    "height": "Small: about 4 ft (lower) and 3 ft (upper)",
+    "walk": "Upper drop is seen from VT 140; the lower one needs a steep scramble the guide calls unsafe",
+    "access": "Roadside pull-offs on VT 140. Pools for swimming, murky in 2017. Not for dogs or children",
+    "season": "April to November",
+    "rating": 1
+  },
+  "Cascades Restaurant Cascade": {
+    "height": "About 30 ft, a horsetail into a small shallow pool",
+    "walk": "About 75 ft through the woods from Cascade Road",
+    "access": "Residential road in Danby; probably private land, visitors seemed tolerated in 2017. No swimming",
+    "season": "April to November",
+    "rating": 3,
+    "note": "Named for a restaurant here that burned in 1959"
+  },
+  "Clarendon Gorge (Lower Falls)": {
+    "height": "About 15 ft main drop, with 5 ft of cascades below",
+    "walk": "The lower cascades are a moderate hike from a separate trailhead; the guide advises against hiking through the gorge",
+    "access": "Lower Clarendon Gorge State Forest. No swimming near the gorge",
+    "season": "May to October",
+    "rating": 2.5,
+    "note": "Also called Devil's Gorge or Saint Mary's Falls"
+  },
+  "Clarendon Gorge (Upper Falls)": {
+    "height": "About 8 ft of cascades",
+    "walk": "0.1 mi on the white-blazed Appalachian / Long Trail to the suspension bridge over the gorge",
+    "access": "AT parking on VT 103. A popular swimming hole",
+    "season": "May to October",
+    "rating": 1.5,
+    "photos": [
+      {"file": "Mill River Clarendon Gorge.jpg", "by": "Ken Gallager", "lic": "CC BY-SA 4.0", "year": "2017", "cap": "Mill River in Clarendon Gorge"},
+      {"file": "Clarendon Gorge, Green Mtns., Vt (NYPL b12647398-62928).tiff", "by": "Detroit Publishing Co., via NYPL", "lic": "Public domain", "year": "about 1900", "cap": "Clarendon Gorge on an early postcard"}
+    ]
+  },
+  "Fair Haven Falls": {
+    "height": "About 12 ft of cascades below a dam",
+    "walk": "Seen from the Depot Street bridge, with a short path to a side view",
+    "access": "Park by the barriers on Depot Street. Side views may cross private land. No swimming",
+    "season": "April to November",
+    "rating": 1.5
+  },
+  "Lake St. Catherine Cascade": {
+    "height": "About 60 ft: a 30 ft plunge, then horsetails and cascades",
+    "walk": "Roadside on VT 30, a short walk along a busy highway",
+    "access": "Private land; views from the road. Pull-off on the east side of VT 30 just past the falls. No swimming",
+    "season": "April to November",
+    "rating": 2.5,
+    "note": "The stream runs under the highway in a culvert"
+  },
+  "Meade's Falls": {
+    "height": "About 15 ft of cascades below an 8 ft dam",
+    "walk": "About 200 ft on a rough path from Simons Avenue; another short path from Old Falls Road",
+    "access": "Land ownership unclear. No swimming",
+    "season": "April to November",
+    "rating": 2,
+    "note": "Also called Center Rutland Falls or Old Falls. A steel railroad truss crosses above the falls",
+    "photos": [
+      {"file": "Center Rutland Falls, Rutland, VT.jpg", "by": "Detroit Publishing Co.", "lic": "Public domain", "year": "about 1907 to 1915", "cap": "Center Rutland Falls on an early postcard"},
+      {"file": "Center Rutland Fall, Otter Creek, Rutland, Vermont (63247).jpg", "by": "Tichnor Brothers, via Boston Public Library", "lic": "Public domain", "year": "about 1930 to 1945", "cap": "Center Rutland Fall on a linen postcard"}
+    ]
+  },
+  "Proctor Falls": {
+    "height": "About 50 ft of cascades and horsetails below a dam",
+    "walk": "None: seen from the parking area at the end of a 0.2 mi dirt road",
+    "access": "Hydro station land, open to visitors. No swimming",
+    "season": "April and May, or when the dam releases water",
+    "rating": 2.5,
+    "note": "Also called Sutherland Falls",
+    "photos": [
+      {"file": "Southernland Falls at, Proctor, Vt (NYPL b12647398-68719).tiff", "by": "Detroit Publishing Co., via NYPL", "lic": "Public domain", "year": "about 1900", "cap": "Sutherland Falls on an early postcard"}
+    ]
+  },
+  "Thundering Brook Falls": {
+    "height": "About 125 ft in all: an 80 ft horsetail with a 22 ft upper falls",
+    "walk": "Short boardwalk on the Appalachian Trail to a viewing platform, wheelchair accessible",
+    "access": "Appalachian Trail corridor. No swimming",
+    "season": "May and June; needs strong flow",
+    "rating": 4,
+    "note": "Also called Thundering Falls. A small dam sits above the upper falls",
+    "photos": [
+      {"file": "Thundering Falls - Killington, Vermont - 10819824806.jpg", "by": "Dougtone", "lic": "CC BY-SA 2.0", "year": "2013", "cap": "Thundering Falls from the boardwalk"},
+      {"file": "Thundering Falls - Killington, Vermont.jpg", "by": "Dougtone", "lic": "CC BY-SA 2.0", "year": "2013", "cap": "Thundering Falls"}
+    ]
+  },
+  "Upper Mill Brook Falls": {
+    "height": "About 10 ft block falls into a big pool under overhanging cliffs",
+    "walk": "Easy to the first views; a steep scramble about 50 ft down to the base",
+    "access": "Private land (per the Town of Danby, 2017). Small parking area off Brook Road. Great swimming",
+    "season": "May to October, best in spring and early summer",
+    "rating": 4
+  }
+}

@@ -1,0 +1,9 @@
+numpy
+scipy
+pandas
+geopandas
+shapely>=2
+pyproj
+rasterio
+requests
+pysheds

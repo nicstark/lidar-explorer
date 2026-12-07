@@ -1,0 +1,26 @@
+1 | slot gorge | 63 | real | Natural gorge or ravine | 43.58707,-73.13606 |
+2 | slot gorge | 47 | real |  | 43.60302,-73.09566 |
+3 | slot gorge | 40 | real |  | 43.58717,-73.09741 |
+4 | gorge | 50 | real |  | 43.59594,-73.13475 |
+5 | slot gorge | 39 | real |  | 43.59396,-73.13802 |
+6 | gorge | 54 | real |  | 43.59136,-73.09945 |
+7 | gorge | 41 | real | Natural gorge or ravine | 43.55395,-73.10309 | Looks like a rather wide gorge
+8 | slot gorge | 33 | real |  | 43.58436,-73.09545 |
+9 | slot gorge | 54 | real | Natural gorge or ravine | 43.57390,-73.17888 |
+10 | gorge | 48 | real |  | 43.55339,-73.14289 |
+11 | slot gorge | 42 | real |  | 43.58669,-73.13727 |
+12 | gorge | 43 | real |  | 43.59687,-73.09815 |
+13 | slot gorge | 42 | real |  | 43.61759,-73.09580 |
+14 | gorge | 39 | real |  | 43.56598,-73.08526 |
+17 | gorge | 41 | real |  | 43.59934,-73.13166 |
+18 | gorge | 37 | real |  | 43.58413,-73.13455 |
+19 | gorge | 35 | real |  | 43.55020,-73.14087 |
+20 | slot gorge | 35 | real |  | 43.58691,-73.09948 |
+21 | slot gorge | 35 | real |  | 43.59069,-73.09214 |
+22 | slot gorge | 36 | real |  | 43.59276,-73.09982 |
+23 | gorge | 36 | real |  | 43.59807,-73.13259 |
+26 | gorge | 31 | real | Natural gorge or ravine | 43.55093,-73.09517 | Again looks a bit wide?
+28 | gorge | 33 | real |  | 43.56520,-73.10585 |
+30 | gorge | 33 | real |  | 43.55435,-73.14515 |
+38 | slot gorge | 32 | real | Natural gorge or ravine | 43.57187,-73.19629 | Unsure about this one
+41 | gorge | 29 | real |  | 43.61737,-73.10331 |

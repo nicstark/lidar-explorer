@@ -1,0 +1,14 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+# logs
+*.log
+# generated: rebuild with run.py (site/ includes parcel owner names)
+work/*
+!work/artifact/
+work/artifact/*
+!work/artifact/*.py
+out/
+site/
+test_out/

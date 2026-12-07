@@ -1,0 +1,25 @@
+1 | slot gorge | 72 | real | Natural gorge or ravine | 43.58693,-73.13606 |
+2 | slot gorge | 57 | real |  | 43.59092,-73.09972 |
+3 | slot gorge | 37 | real |  | 43.58919,-73.09797 |
+4 | slot gorge | 56 | real |  | 43.60037,-73.09712 |
+5 | slot gorge | 57 | real |  | 43.59612,-73.13430 |
+6 | slot gorge | 57 | real |  | 43.58962,-73.13493 |
+7 | slot gorge | 41 | real |  | 43.60313,-73.09580 |
+8 | slot gorge | 45 | real |  | 43.60463,-73.09523 |
+9 | cascade reach | 108 | unsure |  | 43.55419,-73.09765 |
+10 | cascade reach | 149 | unsure |  | 43.59050,-73.09130 |
+11 | slot gorge | 51 | real | Natural gorge or ravine | 43.57394,-73.17871 | why doesnt the reach cover the entirety of the gorge?
+12 | slot gorge | 41 | real |  | 43.58420,-73.09517 |
+13 | slot gorge | 42 | real |  | 43.58723,-73.09748 |
+14 | slot gorge | 39 | real |  | 43.59313,-73.09818 |
+15 | gorge | 39 | real |  | 43.59179,-73.09931 |
+16 | gorge | 45 | real |  | 43.59217,-73.13211 |
+17 | slot gorge | 45 | real |  | 43.61741,-73.09580 |
+18 | slot gorge | 45 | real |  | 43.58750,-73.13691 |
+19 | slot gorge | 45 | real |  | 43.58710,-73.13703 |
+20 | falls | 39 | real | Waterfall or cascade | 43.57807,-73.12356 |
+21 | falls | 38 | real |  | 43.55438,-73.14240 |
+22 | slot gorge | 42 | real |  | 43.59368,-73.13893 |
+23 | falls | 55 | unsure |  | 43.59247,-73.10043 |
+28 | falls | 53 | unsure |  | 43.55836,-73.12282 |
+30 | falls | 51 | unsure |  | 43.59225,-73.13097 |

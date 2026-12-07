@@ -1,0 +1,55 @@
+rank | id | kind | ft | verdict | what | latlon | note
+3 | 3825 | falls | 113 | real |  | 43.62764,-73.30744 | 
+4 |  | gorge | 63 | real | Natural gorge or ravine | 43.58707,-73.13606 | 
+7 |  | slot canyon | 40 | real |  | 43.58717,-73.09741 | 
+10 | 281 | falls | 102 | unsure |  | 43.77023,-72.80479 | 
+12 |  | gorge | 47 | real |  | 43.60302,-73.09566 | 
+12 | 3832 | falls | 86 | real |  | 43.66330,-73.03364 | 
+17 |  | gorge | 50 | real |  | 43.59594,-73.13475 | 
+18 | 164 | falls | 80 | false | Other (see note) | 43.83318,-73.04400 | Definitely part of a river but the elevation change is 17 feet over 98m not sure how this got included. that seems very gradual. 
+21 | 1925 | falls | 37 | unsure |  | 43.52371,-72.94080 | Looks like a very messy line for a relatively large straight section of a large river
+23 | 80 | falls | 102 | real |  | 43.45537,-72.99457 | 
+24 |  | gorge | 54 | real |  | 43.59136,-73.09945 | 
+26 | 69 | falls | 49 | real |  | 43.71943,-73.16218 | 
+31 | 223 | falls | 63 | false | Road cut or culvert | 43.43489,-72.73272 | 
+33 | 374 | falls | 37 | unsure |  | 43.57330,-72.95183 | Again feels like maybe large drainage area and some very minor elevation change
+34 | 231 | falls | 82 | unsure |  | 43.60319,-72.89981 | 
+37 |  | slot canyon | 54 | real | Natural gorge or ravine | 43.57390,-73.17888 | 
+38 |  | slot canyon | 42 | real |  | 43.61759,-73.09580 | 
+39 |  | gorge | 48 | real |  | 43.55339,-73.14289 | 
+40 |  | gorge | 39 | real |  | 43.59396,-73.13802 | 
+47 | 3826 | falls | 26 | real | Dam or mill race | 43.64943,-72.95357 | 
+51 | 2317 | falls | 31 | real |  | 43.70089,-73.01137 | 
+57 | 272 | falls | 61 | unsure |  | 43.73127,-73.02059 | Seems unlikely given the first fifth of the segment is going don the side of the hill without the river going there 
+59 | 1888 | falls | 45 | false |  | 43.83859,-73.03677 | another case of the segment starting somewhere unaligned with the waterway, "running" down a hill or roadside embankement. 
+62 | 133 | falls | 155 | real |  | 43.63403,-72.92358 | 
+63 |  | slot canyon | 42 | real |  | 43.58669,-73.13727 | 
+63 | 208 | falls | 79 | real | Waterfall or cascade | 43.68063,-72.78623 | Yes! Great job this is thundering falls one of the most famous in the region. 
+67 |  | ravine | 41 | real |  | 43.56654,-73.08378 | 
+68 |  | ravine | 41 | real | Natural gorge or ravine | 43.55395,-73.10309 | 
+69 | 2770 | falls | 30 | false |  | 43.63813,-72.97623 | Another case of the line running across non waterway elements and producing a elevation profile that doesnt follow the waterway. 
+70 | 322 | falls | 26 | real | Dam or mill race | 43.62979,-72.98558 | 
+73 | 313 | falls | 68 | false |  | 43.46134,-72.95082 | 
+74 | 3836 | falls | 22 | real | Dam or mill race | 43.66248,-73.03365 | 
+84 |  | gorge | 33 | real |  | 43.58436,-73.09545 | 
+132 |  | slot canyon | 36 | real |  | 43.59276,-73.09981 | 
+176 |  | ravine | 43 | real |  | 43.59687,-73.09815 | 
+198 |  | cascade reach | 149 | unsure |  | 43.59050,-73.09130 | 
+284 |  | cascade reach | 108 | unsure |  | 43.55419,-73.09765 | 
+310 |  | gorge | 35 | real |  | 43.58691,-73.09948 | 
+315 |  | gorge | 33 | real |  | 43.56520,-73.10585 | 
+594 |  | ravine | 41 | real |  | 43.59934,-73.13166 | 
+603 |  | gorge | 29 | real |  | 43.61737,-73.10331 | 
+619 |  | ravine | 37 | real |  | 43.58413,-73.13455 | 
+687 |  | ravine | 35 | real |  | 43.55020,-73.14087 | 
+735 |  | gorge | 36 | real |  | 43.59807,-73.13259 | 
+772 |  | falls | 39 | real | Waterfall or cascade | 43.57807,-73.12356 | 
+773 |  | gorge | 31 | real | Natural gorge or ravine | 43.55745,-73.17160 | 
+785 |  | falls | 38 | real |  | 43.55438,-73.14240 | 
+831 |  | gorge | 35 | real |  | 43.59069,-73.09214 | 
+906 |  | falls | 55 | unsure |  | 43.59247,-73.10043 | 
+917 |  | gorge | 33 | real |  | 43.55435,-73.14515 | 
+978 |  | falls | 53 | unsure |  | 43.55836,-73.12282 | 
+1025 |  | falls | 51 | unsure |  | 43.59225,-73.13097 | 
+1045 |  | ravine | 31 | real | Natural gorge or ravine | 43.55093,-73.09517 | 
+1600 |  | gorge | 32 | real | Natural gorge or ravine | 43.57187,-73.19629 | 

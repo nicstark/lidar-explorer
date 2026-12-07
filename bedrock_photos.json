@@ -1,0 +1,49 @@
+{
+ "_about": "Bedrock photos for the review map, all from Wikimedia Commons under open licences. 'units' match the 1:100k unit name (regex, first match wins) and say the photo shows this formation; 'types' match the unit's first rock type and say the photo is the same kind of rock from somewhere else. run.py site resolves these into unitinfo[code].ph.",
+ "photos": {
+  "castleton_syncline": {"file": "Syncline in slate, West Castleton, Rutland County, Vermont dtn00081-82.jpg", "by": "N. H. Darton, USGS", "lic": "Public domain", "year": "about 1900", "cap": "Folded slate at West Castleton"},
+  "pawlet_green": {"file": "Green slate (GeoDIL number - 422).jpg", "by": "Mike Davis", "lic": "CC0", "year": "2018", "cap": "Green slate from near Pawlet"},
+  "granville_red": {"file": "Red slate (Indian River Formation, Middle Ordovician; Granville, New York State, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2023", "cap": "Red Indian River slate, Granville, N.Y."},
+  "phyllite_vt": {"file": "Phyllite (Littleton Formation, Devonian; Chicken Yard Line, between Springfield & Charlestown, Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Phyllite outcrop near Springfield, Vt."},
+  "phyllite_hand": {"file": "Phyllite Vermont.JPG", "by": "Amcyrus2012", "lic": "CC BY-SA 4.0", "year": "2015", "cap": "Phyllite from Vermont"},
+  "quartzite": {"file": "Quartzite (Harpers Formation, Lower Cambrian; Verona, Virginia, USA).jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2018", "cap": "Early Cambrian quartzite, Virginia"},
+  "monkton": {"file": "Monktonqtz.jpg", "by": "Jojofishy5", "lic": "CC BY-SA 4.0", "year": "2016", "cap": "Monkton Quartzite near Burlington"},
+  "dunham": {"file": "Dunham Dolomite (Lower Cambrian; Route 2 roadcut, southeast of the Lamoille River bridge, Vermont, USA) 4.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Dunham Dolostone roadcut on the Lamoille River"},
+  "dunham_sandy": {"file": "Sandy dolostone (Dunham Dolomite, Lower Cambrian; Route 2 roadcut, southeast of the Lamoille River bridge, Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Sandy dolostone, Dunham Dolostone"},
+  "winooski": {"file": "Winooski Dolomite (Middle Cambrian; Chimney Corner, Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Winooski Dolostone at Chimney Corner"},
+  "danby_marble": {"file": "Danby White Marble (Shelburne Formation, Pennsylvanian metamorphism of Ordovician limestones; Danby, Vermont, USA) (14805330145).jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2014", "cap": "Danby white marble, polished"},
+  "west_rutland_quarry": {"file": "Vermont Marble Quarry West Rutland, Vt (61452).jpg", "by": "Tichnor Brothers postcard", "lic": "Public domain", "year": "1930s to 1940s", "cap": "Marble quarry at West Rutland"},
+  "limestone_folds": {"file": "Folded Ordovician limestones (Whipstock Hill roadcut, Bennington, Vermont, USA).jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2012", "cap": "Folded Ordovician limestone, Bennington"},
+  "schist": {"file": "Muscovite schist (Appalachian Gap, Green Mountains, Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Mica schist at Appalachian Gap, Green Mountains"},
+  "graywacke": {"file": "Graywacke (16176003404).jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2015", "cap": "Graywacke (wacke), hand sample about 1 inch across"},
+  "conglomerate": {"file": "Quartz-pebble conglomerate (Berne Conglomerate, Lower Mississippian; Newark, Ohio, USA) 1 (30080019695).jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2016", "cap": "Quartz-pebble conglomerate, Ohio"},
+  "gneiss": {"file": "Gneiss (Precambrian; Harriman Reservoir roadcut, Route 9, southern Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Precambrian gneiss on Route 9, southern Vermont"},
+  "amphibolite": {"file": "Schist & amphibolite (Ordovician; Marlboro West Route 9 roadcut, Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Schist and dark amphibolite, Marlboro"},
+  "granite": {"file": "Granodiorite (Barre Pluton, Devonian, ~380 Ma; Rock of Ages Quarry, Graniteville, Vermont, USA) 5.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2006", "cap": "Barre granite (granodiorite)"},
+  "serpentinite": {"file": "Serpentinite (quarry south of Roxbury, Vermont, USA) 1.jpg", "by": "James St. John", "lic": "CC BY 2.0", "year": "2023", "cap": "Serpentinite from Roxbury"}
+ },
+ "units": [
+  ["Mettawee", ["pawlet_green", "castleton_syncline"]],
+  ["West Castleton|Hatch Hill", ["castleton_syncline", "pawlet_green"]],
+  ["Indian River", ["granville_red"]],
+  ["Dunham", ["dunham", "dunham_sandy"]],
+  ["Winooski", ["winooski"]],
+  ["Shelburne Marble", ["danby_marble", "west_rutland_quarry"]],
+  ["Monkton", ["monkton"]]
+ ],
+ "types": [
+  ["^slate", ["pawlet_green", "castleton_syncline"]],
+  ["phyllite|shale|siltstone|argillite|mudstone", ["phyllite_vt", "phyllite_hand"]],
+  ["quartzite|sandstone", ["quartzite"]],
+  ["dolostone", ["dunham_sandy", "winooski"]],
+  ["marble", ["danby_marble"]],
+  ["limestone", ["limestone_folds"]],
+  ["schist|granofels", ["schist"]],
+  ["wacke", ["graywacke"]],
+  ["conglomerate|breccia", ["conglomerate"]],
+  ["amphibolite|greenstone|basalt|diabase|gabbro", ["amphibolite"]],
+  ["serpentinite|dunite", ["serpentinite"]],
+  ["granite$|^granite,|granodiorite$|pegmatite$|^pegmatite|syenite|trondhjemite$|diorite$", ["granite"]],
+  ["gneiss|migmatite|charnokite", ["gneiss"]]
+ ]
+}
