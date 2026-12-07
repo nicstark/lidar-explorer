@@ -91,10 +91,10 @@ aside.detail #card{display:block}aside.detail .filters,aside.detail ol,aside.det
 .note{font-size:12.5px;color:color-mix(in srgb,var(--v-false) 80%,var(--ink));margin-top:6px}
 .vt{font:600 11px var(--mono);padding:2px 7px;border-radius:999px;margin-left:6px;color:#fff;vertical-align:1px}
 .vt.real{background:var(--v-real)}.vt.false{background:var(--v-false)}.vt.unsure{background:var(--v-unsure)}
-/* list dot carries the review like the map does (Nic, 2026-12-07): green ring for real, dashed amber for unsure, faded for false */
-.dot.v-real,.dot.v-unsure{margin:0 9px 0 3px}
-.dot.v-real{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--v-real)}
-.dot.v-unsure{box-shadow:none;outline:2px dashed var(--v-unsure);outline-offset:2px}
+/* list dot carries the review like the map does (Nic, 2026-12-07): green edge for real, dashed amber edge for unsure, faded for false, hugging the dot */
+.dot.v-real,.dot.v-unsure{margin:0 8px 0 2px}
+.dot.v-real{box-shadow:0 0 0 2px var(--v-real)}
+.dot.v-unsure{box-shadow:none;outline:2px dashed var(--v-unsure);outline-offset:0}
 .dot.v-false{opacity:.35;box-shadow:0 0 0 1.5px var(--v-false)}
 .revbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .revbar button{font:600 13px var(--sans);min-height:36px;padding:4px 14px;border-radius:var(--r-md);border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:transform .18s var(--spring),background .18s}
@@ -728,6 +728,13 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   for(const x of R.sga_gorge)for(const g of x.g)L.polyline(g,{renderer:DR,pane:'dec',color:'#ff3d7f',weight:7,opacity:.7}).bindTooltip(`DEC field-walked: in rock gorge<br>${esc(x.RchID)} ${esc(x.SegID)}<br><i>click for details</i>`,{sticky:true}).bindPopup(()=>decPopup(x,2),{maxWidth:320}).addTo(REFL.sgaG);
   UI=R.unitinfo||{};UAVG=R.unit_avg;GBK=R.known||[];RPH=R.rockph||{};GAUGES=R.gauges||[];if(D.length)draw();
   drawLocator(R);TOWNS=R.towns||[];
+  /* Rutland County highlighted (Nic, 2026-12-07): everything outside dimmed with brand navy, the county edge drawn in navy
+     over a soft white line. Above roads, labels, parcels and streams so they dim outside too, below gorge reaches and candidates. */
+  if(R.county){map.createPane('cmask');map.getPane('cmask').style.zIndex=430;map.getPane('cmask').style.pointerEvents='none';const MR=L.svg({pane:'cmask',padding:1});
+    const CR0=rings(R.county);
+    L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...CR0],{renderer:MR,stroke:false,fillColor:'#172340',fillOpacity:.5,interactive:false}).addTo(map);
+    L.polygon(CR0,{renderer:MR,fill:false,color:'#ffffff',weight:5,opacity:.55,interactive:false}).addTo(map);
+    L.polygon(CR0,{renderer:MR,fill:false,color:'#172340',weight:2,opacity:1,interactive:false}).addTo(map)}
   /* place names drawn here instead of the Esri places tiles: towns at zoom 13 and out, villages and hamlets from 12
      (skipping one that repeats a town name while that town's label shows) */
   map.createPane('placelbl');map.getPane('placelbl').style.zIndex=426;map.getPane('placelbl').style.pointerEvents='none';
@@ -1230,7 +1237,11 @@ const VCOL={real:'#3f9a5c',unsure:'#d9a21b',false:'#c4493d'};
 /* every kind is a circle again (Nic, 2026-12-07); set this back to falls and cascades to bring the droplets back */
 const isDrop=d=>false;
 const radOf=d=>(isDrop(d)?4:4.5)+(isDrop(d)?7:8.5)*Math.sqrt(d.score/MAXS);
-const markStyle=d=>{const v=(REV[idOf(d)]||{}).v;return v==='false'?{color:VCOL.false,weight:1.2,opacity:.7,fillOpacity:.3}:{color:'#121516',weight:1.2,opacity:.85,fillOpacity:.92}};
+/* the review shows on the dot's own outline (Nic, 2026-12-07): solid green for real, dashed amber for unsure, faded red for false */
+const markStyle=d=>{const v=(REV[idOf(d)]||{}).v;return v==='false'?{color:VCOL.false,weight:1.2,opacity:.7,fillOpacity:.3,dashArray:null}
+  :v==='real'?{color:VCOL.real,weight:3,opacity:1,fillOpacity:.92,dashArray:null}
+  :v==='unsure'?{color:VCOL.unsure,weight:2.6,opacity:1,fillOpacity:.92,dashArray:'3 2.5'}
+  :{color:'#121516',weight:1.2,opacity:.85,fillOpacity:.92,dashArray:null}};
 function mark(d){
   if(marks[d.rank])return marks[d.rank];
   const c=KIND[d.kind][2],r=radOf(d);
@@ -1240,11 +1251,9 @@ function mark(d){
   if(d.pts)reach[d.rank]=L.polyline(d.pts,{renderer:RCR,pane:'reach',color:c,weight:4,opacity:.85,lineCap:'round',lineJoin:'round',interactive:false,dashArray:null});
   return marks[d.rank]=m;
 }
-/* verdict rings: green for real, dashed amber for unsure; false fades the mark itself */
+/* reviews restyle the marks themselves (see markStyle) */
 function verdicts(){if(!lgV)return;lgV.clearLayers();
-  for(const d of LV){const v=(REV[idOf(d)]||{}).v,m=marks[d.rank];if(m)m.setStyle(markStyle(d));
-    if(!m||!lg.hasLayer(m)||!(v==='real'||v==='unsure'))continue;
-    lgV.addLayer(L.circleMarker([d.lat,d.lon],{renderer:RCR,pane:'reach',radius:radOf(d)+5,color:VCOL[v],weight:v==='real'?2.5:2,dashArray:v==='unsure'?'3 3':null,fill:false,interactive:false}))}}
+  for(const d of LV){const m=marks[d.rank];if(m)m.setStyle(markStyle(d))}}
 /* calmer county view: the top 150 at zoom 10 and out, more as you zoom in, all from 13. The selection always shows. */
 const tierLim=()=>{const z=map.getZoom();return z<10.75?150:z<11.75?300:z<12.75?600:Infinity};
 /* gorge reaches as lines from zoom 12 (at county scale they are shorter than the dot) */
