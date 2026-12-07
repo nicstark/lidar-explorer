@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: field notebook for a geologist's review pass, calm and exact
    IDEA: a USGS quad sheet with a slate-gray ledger beside it
@@ -132,6 +132,10 @@ summary{cursor:pointer;font-weight:600}
 .lbl.wma span{color:#b9f5be;font-size:13px}
 .lbl.town span{font-size:15px;letter-spacing:.12em;color:#fff;opacity:.9}
 .lbl.place span{font-size:14px;font-weight:700}
+/* road labels (RRPC brand kit, Maps: Labels): Source Sans 3, charcoal on the line, white halo at 60% */
+.lbl.rdl span,[data-base] .lbl.rdl span{position:absolute;white-space:nowrap;font:600 12px/1 "Source Sans 3","Source Sans Pro",var(--sans);letter-spacing:.02em;color:#3a3c4a;
+  text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 3px rgba(255,255,255,.6)}
+.lbl.rdl.hw span{font-weight:700}
 [data-base=hill] .lbl span{color:#1d2326;text-shadow:0 0 3px #fff,0 0 2px #fff}
 [data-base=hill] .lbl.stream span{color:#1f5f99}[data-base=hill] .lbl.wma span{color:#24702e}
 /* spotlight lens. Leaflet panes have no size, and a mask on a zero-size box is skipped, so the lens pane gets a big box
@@ -423,8 +427,7 @@ const aerial=L.layerGroup([L.tileLayer('https://services.arcgisonline.com/arcgis
 const hill=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,zIndex:2,attribution:'Lidar: VCGI'});
 const EA='https://services.arcgisonline.com/arcgis/rest/services/Reference/';
 /* Esri road and place labels sit in their own pane above the line layers (parcels, streams, trails) and below the candidates */
-const roadsRef=L.tileLayer(EA+'World_Transportation/MapServer/tile/{z}/{y}/{x}',{pane:'reflbl',maxZoom:19,opacity:.9,zIndex:5,attribution:'Labels: Esri'});
-const placesRef=L.tileLayer(EA+'World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{pane:'reflbl',maxZoom:19,zIndex:6});
+const placesRef=L.tileLayer(EA+'World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{pane:'reflbl',maxZoom:19,zIndex:6,attribution:'Places: Esri'});
 /* four views (style sheet: Spotlight): spotlight = aerial with a feathered lidar lens that follows the mouse (desktop only),
    lidar, aerial, mixed = lidar multiplied over the aerial. V cycles them, [ and ] size the lens like a brush. */
 map.createPane('spot');const SP=map.getPane('spot');SP.style.zIndex=250;SP.style.pointerEvents='none';
@@ -436,7 +439,7 @@ SP.style.setProperty('--r',spotR+'px');
 function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='aerial';base=b;try{localStorage.setItem('rutland-falls-base2',b)}catch(e){}
   [aerial,hill,hillTop].forEach(l=>map.removeLayer(l));(b==='hill'?hill:aerial).addTo(map);if(b==='spot'||b==='mixed')hillTop.addTo(map);
   SP.classList.toggle('lens',b==='spot');SP.classList.toggle('mix',b==='mixed');
-  roadsRef.addTo(map);placesRef.addTo(map);document.body.dataset.base=b==='hill'?'hill':'aerial';
+  placesRef.addTo(map);document.body.dataset.base=b==='hill'?'hill':'aerial';
   document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill()}
 const bc=L.control({position:'topright'});bc.onAdd=()=>{const d=L.DomUtil.create('div','basesw');d.innerHTML=MODES.map(([k,n])=>`<button data-b="${k}" aria-pressed="false"${k==='spot'?' title="Lidar lens follows the mouse. [ and ] change its size, V cycles the views."':''}>${n}</button>`).join('');L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.b)});return d};bc.addTo(map);
 const pillEl=L.DomUtil.create('div','modepill',map.getContainer());let pillT;
@@ -456,6 +459,58 @@ map.createPane('dec');map.getPane('dec').style.zIndex=423;const DR=L.svg({pane:'
 map.createPane('bldg');map.getPane('bldg').style.zIndex=425;const BR=L.svg({pane:'bldg'});
 map.createPane('reflbl');map.getPane('reflbl').style.zIndex=580;map.getPane('reflbl').style.pointerEvents='none';
 map.createPane('lbl');map.getPane('lbl').style.zIndex=640;map.getPane('lbl').style.pointerEvents='none';const LBR=L.svg({pane:'lbl'});
+/* ---- roads (Nic, 2026-12-07): VCGI E911 road centerlines drawn in the RRPC brand kit style (Maps: white road with a
+   #8a8fa0 edge, charcoal labels with a 60% white halo, one name per view, repeats only on highways). Replaces the Esri
+   transportation tiles. State, US and interstate routes from zoom 10, town roads from 13, class 4, trails and private from 14. ---- */
+map.createPane('roads');map.getPane('roads').style.zIndex=407;map.getPane('roads').style.pointerEvents='none';
+map.createPane('roadlbl');map.getPane('roadlbl').style.zIndex=425;map.getPane('roadlbl').style.pointerEvents='none';
+const ROADS_URL='https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Emergency_RoadCenterLine_line_SP_v1_VIEW/FeatureServer/0/query';
+const RDR=L.canvas({pane:'roads',padding:.3}),RDG=L.layerGroup().addTo(map),RDL=L.layerGroup().addTo(map);let rdCtl=null,rdT=null,RDF=[];
+const rdTier=a=>a>=30&&a<60?0:a>=1&&a<=3?1:2;
+const rdName=(n,rt,a)=>{n=(n||'').trim();if(a>=30&&a<60&&rt&&rt.trim()){const m=n.match(/^(VT|US|I)\s*(?:ROUTE|RTE|HWY)?\s*([0-9]+[A-Z]?)/);if(m)return (m[1]==='I'?'I-':m[1]+' ')+m[2]}
+  if(/RAMP|U TURN|REST AREA/.test(n))return '';return n.toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/\bVt\b/g,'VT').replace(/\bUs\b/g,'US')};
+function rdStyle(t,z,a){const k=z>=16?1.5:z>=14?1.2:z>=12?1:.8;
+  return t===0?[{color:'#8a8fa0',weight:6*k,opacity:.95},{color:'#ffffff',weight:4*k,opacity:1}]
+    :t===1?[{color:'#8a8fa0',weight:4*k,opacity:.9},{color:'#ffffff',weight:2.4*k,opacity:1}]
+    :[{color:'#8a8fa0',weight:2.6*k,opacity:.75},{color:'#ffffff',weight:1.4*k,opacity:.95,dashArray:a===9?null:'5 4'}]}
+function loadRoads(){clearTimeout(rdT);rdT=setTimeout(()=>{const z=map.getZoom();
+  if(z<10){RDG.clearLayers();RDL.clearLayers();RDF=[];return}
+  const where=z<13?'AOTCLASS>=30 AND AOTCLASS<60':z<14?'(AOTCLASS>=30 AND AOTCLASS<60) OR AOTCLASS IN (1,2,3)':'1=1';
+  const b=map.getBounds().pad(.15);if(rdCtl)rdCtl.abort();rdCtl=new AbortController();
+  const q=new URLSearchParams({where,geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(5)).join(','),geometryType:'esriGeometryEnvelope',inSR:4326,
+    spatialRel:'esriSpatialRelIntersects',outFields:'AOTCLASS,PRIMARYNAME,RTNUMBER',returnGeometry:true,outSR:4326,geometryPrecision:6,
+    maxAllowableOffset:z>=16?0.000008:z>=14?0.00003:z>=12?0.0001:0.0003,resultRecordCount:2000,f:'geojson'});
+  fetch(ROADS_URL+'?'+q,{signal:rdCtl.signal}).then(r=>r.json()).then(j=>{if(!j.features)return;
+    RDF=j.features.map(f=>{const p=f.properties,a=+p.AOTCLASS,g=f.geometry;if(!g)return null;
+      const lines=(g.type==='LineString'?[g.coordinates]:g.coordinates).map(l=>l.map(c=>[c[1],c[0]]));return {a,t:rdTier(a),n:rdName(p.PRIMARYNAME,p.RTNUMBER,a),lines}}).filter(Boolean);
+    drawRoads()}).catch(()=>{})},200)}
+function drawRoads(){RDG.clearLayers();const z=map.getZoom();
+  /* minor first, then town, then major; every edge before any white fill so crossings join cleanly */
+  const F=[...RDF].sort((x,y)=>y.t-x.t);
+  for(const pass of [0,1])for(const f of F)L.polyline(f.lines,{...rdStyle(f.t,z,f.a)[pass],renderer:RDR,interactive:false,lineCap:'round',lineJoin:'round'}).addTo(RDG);
+  labelRoads()}
+/* labels: one per name per view (highways every ~450 px), along the straightest long stretch, upright, never overlapping */
+function labelRoads(){RDL.clearLayers();const z=map.getZoom();if(z<12||!RDF.length)return;
+  const W=map.getSize(),boxes=[],byName={};
+  for(const f of RDF){if(!f.n||(z<14&&f.t!==0))continue;(byName[f.n]=byName[f.n]||{t:f.t,ls:[]}).ls.push(...f.lines)}
+  const names=Object.entries(byName).sort((x,y)=>x[1].t-y[1].t);
+  for(const [n,o] of names){const wpx=n.length*6.4+10;let placed=0;
+    const cands=[];
+    for(const ln of o.ls){const P=ln.map(ll=>map.latLngToContainerPoint(ll));let acc=[0];for(let i=1;i<P.length;i++)acc.push(acc[i-1]+P[i].distanceTo(P[i-1]));
+      const L0=acc[acc.length-1];if(L0<wpx*1.1)continue;
+      const at=d=>{let i=1;while(i<acc.length-1&&acc[i]<d)i++;const k=(d-acc[i-1])/((acc[i]-acc[i-1])||1);return P[i-1].add(P[i].subtract(P[i-1]).multiplyBy(k))};
+      const step=o.t===0?450:Infinity;for(let d=wpx/2+20;d<=L0-wpx/2-20;d+=Math.min(step,Math.max(40,L0)))cands.push({c:at(d),a:at(d-wpx/2),b:at(d+wpx/2),len:L0});
+      if(o.t!==0){const m=L0/2;cands.push({c:at(m),a:at(m-wpx/2),b:at(m+wpx/2),len:L0+1e6})}}
+    cands.sort((x,y)=>y.len-x.len);
+    for(const c of cands){if(placed&&o.t!==0)break;if(placed>=4)break;
+      if(c.c.x<20||c.c.y<20||c.c.x>W.x-20||c.c.y>W.y-20)continue;
+      const ch=c.a.distanceTo(c.b);if(ch<wpx*.85)continue;  /* too curvy here */
+      if(boxes.some(q=>q.distanceTo(c.c)<Math.max(wpx*.6,60)))continue;
+      let ang=Math.atan2(c.b.y-c.a.y,c.b.x-c.a.x)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+      boxes.push(c.c);placed++;
+      L.marker(map.containerPointToLatLng(c.c),{pane:'roadlbl',interactive:false,keyboard:false,icon:lab(n,'rdl'+(o.t===0?' hw':''),ang)}).addTo(RDL)}}}
+map.on('moveend',loadRoads);map.on('zoomend',()=>{RDL.clearLayers()});loadRoads();
+map.attributionControl.addAttribution('Roads: VCGI E911');
 const lab=(t,cls,a)=>L.divIcon({className:'lbl '+cls,html:`<span style="transform:translate(-50%,-50%) rotate(${a||0}deg)">${esc(t)}</span>`,iconSize:[0,0]});
 /* ---- reference layers ---- */
 /* ---- structures: distance rings around every E911 footprint (one canvas, redrawn on move), outlines from VCGI at zoom 16+ ---- */
