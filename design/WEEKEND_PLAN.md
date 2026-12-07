@@ -28,6 +28,12 @@ Chosen settings (Nic, 2026-12-03): **Manrope** body, **light mode** default (dar
 - 12 Guidebook: a block on each matched card with height, getting there, land and swimming, the guide's season and rating, and a link. Openly licensed Commons photos for Thundering Brook, Clarendon Gorge (upper), Proctor and Meade's (old postcards for the last two), loaded from Commons with credit. Facts in `guidebook_facts.json`.
 - 9 Motion: card parts rise in sequence, press ripple on solid buttons, marks fade in and grow on hover.
 
+## Done on 2026-12-07
+
+- Comment pass: all 19 notes from the comment copy. Switches for filters, water slider, search as a map button, help overlay (? key) for definitions and shortcuts, twirldowns for extra detail, photo galleries. Markers are circles again.
+- Repo and live map: github.com/nicstark/lidar-explorer, map at nicstark.github.io/lidar-explorer.
+- 10 Flow: animated lines above the month bars. More water gives thicker and more lines; speed follows that month against the stream's own yearly average. Click or drag the bars (or arrow keys) to pick a month. Stops under reduced motion.
+
 ## Tasks, in order
 
 1. **Rerun the pipeline first** (`python run.py rivers notch score known site`) so the merged features, order-3 falls and "tributary of" names are in the data being styled.
