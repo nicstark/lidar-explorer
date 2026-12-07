@@ -1216,6 +1216,21 @@ def step_site():
     Wb = vec("waterbodies"); Wb = Wb[Wb.intersects(clip) & (Wb.area > 5000)].copy(); Wb["geometry"] = Wb.intersection(clip).simplify(8)
     Wb = Wb[~Wb.is_empty]; Wb["km2"] = Wb.area / 1e6; Wb = Wb.to_crs(4326)
     lakes = [{"n": (r.GNIS_NAME or "").strip(), "a": round(r.km2, 4), "g": rings_of(r.geometry)} for r in Wb.itertuples()]
+    # peaks (Nic, 2026-12-07): GNIS summits from the VCGI geographic names inside the county, with height from the 10 m DEM
+    # (highest cell within 150 m, since GNIS points sit near, not always on, the top)
+    import rasterio
+    Pk = vec("geonames"); Pk = Pk[(Pk.GNTYPE == "Summit") & Pk.intersects(cty.buffer(500))].to_crs(C.CRS)
+    peaks = []
+    with rasterio.open(C.WORK / "coarse_dem.tif") as src:
+        z = src.read(1); nd = src.nodata
+        for r in Pk.itertuples():
+            row, col = src.index(r.geometry.x, r.geometry.y); k = int(round(150 / src.res[0]))
+            w = z[max(0, row - k):row + k + 1, max(0, col - k):col + k + 1].astype(float)
+            if nd is not None: w[w == nd] = np.nan
+            e = float(np.nanmax(w)) if w.size and np.isfinite(w).any() else None
+            ll = gpd.GeoSeries([r.geometry], crs=C.CRS).to_crs(4326).iloc[0]
+            peaks.append({"n": r.GNAME.strip(), "c": [round(ll.y, 5), round(ll.x, 5)], "e": round(e * 3.28084) if e else None})
+    peaks.sort(key=lambda p: -(p["e"] or 0))
     gbp = Path(__file__).with_name("guidebook_facts.json")
     GBF = json.load(open(gbp, encoding="utf-8")) if gbp.exists() else {}
     # bedrock photos (bedrock_photos.json, Wikimedia Commons, open licences): a formation's own photo if one exists, else one of the same rock type
@@ -1229,7 +1244,7 @@ def step_site():
     ref = dict(
         unitinfo=unitinfo, unit_avg=ref_avg, rockph=BP["photos"],
         gauges=[dict(site=r.site, name=r.name, years=int(r.years), **{q: [float(f"{getattr(r, f'{q}_{m:02d}'):.3g}") for m in range(1, 13)] for q in ("p20", "p50", "p80")})
-                for r in gauge_yields().itertuples()] if (C.WORK / "usgs" / "gauges.csv").exists() else [], towns=towns, town_lines=town_lines, places=places, water=water, lakes=lakes,
+                for r in gauge_yields().itertuples()] if (C.WORK / "usgs" / "gauges.csv").exists() else [], towns=towns, town_lines=town_lines, places=places, water=water, lakes=lakes, peaks=peaks,
         # DEC reaches carry their report links and field notes so the map can show them on click
         sga_gorge=lines(L2[L2.InRockGorge == "Yes"].assign(**{k: L2.get(k) for k in ["BedMaterial", "StreamType", "Comments"] if k not in L2}),
                         ["RchID", "SegID", "ProjectName", "BedMaterial", "StreamType", "Comments", "URLPage1", "ReportList", "CorridorPlanA"]),
