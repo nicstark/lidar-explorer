@@ -178,12 +178,14 @@ kbd{font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding
   body{grid-template-columns:1fr;overflow:hidden}
   #map{position:fixed;inset:0;height:100%}
   aside{position:fixed;left:0;right:0;bottom:0;height:46vh;border-right:0;border-top:1px solid var(--rule);border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.25);transition:height .35s var(--ease)}
-  aside.min{height:118px}aside.full{height:88vh}
+  aside{height:52dvh}aside.min{height:118px}aside.full{height:88vh;height:90dvh}aside.drag{transition:none}
+  aside.detail .head{display:none}  /* a card open: the title gives its room to the card (Nic, 2026-12-07) */
+  .grab{touch-action:none}
   .grab{display:block;all:unset;align-self:center;width:100%;height:22px;cursor:pointer;display:flex;justify-content:center;align-items:center;flex:none}
   .grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.6}
   aside{overflow-y:auto}aside ol{flex:none;overflow:visible}aside .grab{position:sticky;top:0;background:var(--panel);z-index:3}
   .head{padding-top:0}.sub,.kbd{display:none}h1{font-size:19px}
-  .leaflet-bottom{bottom:46vh}aside.min~#map .leaflet-bottom{bottom:118px}
+  .leaflet-bottom{bottom:46vh;bottom:52dvh}aside.full~#map .leaflet-bottom{bottom:90dvh}aside.min~#map .leaflet-bottom{bottom:118px}
   .lyr .lb{max-height:40vh}
   #card{overflow-x:hidden}  /* no sideways slide on touch (Nic, 2026-12-07) */
 }
@@ -1517,7 +1519,13 @@ $('qres').addEventListener('mousedown',e=>{const b=e.target.closest('button');if
 $('q').addEventListener('blur',()=>setTimeout(()=>{QR=[];showQ();if(!$('q').value)qopen(false)},150));
 /* ---- phone bottom sheet: tap the handle to cycle small, half, tall ---- */
 function sheet(s){const a=$('side');a.classList.remove('min','full');if(s!=='mid')a.classList.add(s);setTimeout(()=>map.invalidateSize(),250)}
-$('grab').addEventListener('click',()=>{const a=$('side');sheet(a.classList.contains('min')?'mid':a.classList.contains('full')?'min':'full')});
+let grabDrag=null;  /* drag the handle to any of the three heights; a tap still cycles them */
+$('grab').addEventListener('click',e=>{if(grabDrag&&grabDrag.moved){grabDrag=null;return}grabDrag=null;const a=$('side');sheet(a.classList.contains('min')?'mid':a.classList.contains('full')?'min':'full')});
+$('grab').addEventListener('pointerdown',e=>{const a=$('side');grabDrag={y:e.clientY,h:a.offsetHeight,moved:false};$('grab').setPointerCapture(e.pointerId)});
+$('grab').addEventListener('pointermove',e=>{if(!grabDrag)return;const dy=e.clientY-grabDrag.y;if(Math.abs(dy)>6)grabDrag.moved=true;if(!grabDrag.moved)return;
+  const a=$('side');a.classList.add('drag');a.style.height=Math.max(90,Math.min(innerHeight*.92,grabDrag.h-dy))+'px'});
+$('grab').addEventListener('pointerup',e=>{if(!grabDrag||!grabDrag.moved)return;const a=$('side'),f=a.offsetHeight/innerHeight;a.classList.remove('drag');a.style.height='';
+  sheet(f<.3?'min':f>.7?'full':'mid')});
 /* ---- filters: a fixed type list, a water slider with a drop for a handle, switches ---- */
 $('kinds').innerHTML=Object.keys(KIND).map(k=>`<label class="kr"><input type="checkbox" data-v="${esc(k)}"${state.kinds.has(k)?' checked':''}><span class="dot" style="background:${KIND[k][1]}"></span><span>${KIND[k][0]}</span><span class="n"></span></label>`).join('');
 $('kinds').addEventListener('change',e=>{const v=e.target.dataset.v;if(!v)return;e.target.checked?state.kinds.add(v):state.kinds.delete(v);draw()});
