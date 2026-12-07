@@ -1118,6 +1118,10 @@ def step_site():
         units.append({"CODE": r.CODE, "rate": float(r.per_10km), "g": [[[round(y, 4), round(x, 4)] for x, y in p.exterior.coords] for p in gs if p.area > 1e-6]})
     prot = vec("protected"); prot = prot[prot.PUBACCESS.astype(str).isin(["1", "1.0"])][["NAME", "geometry"]]
     prot = pd.concat([prot, municipal_parcels().to_crs(prot.crs)], ignore_index=True).dissolve("NAME").reset_index()
+    # one merged shape for drawing (no stacked fills or crossing edges where differently named lands overlap), holes kept
+    pu = gpd.GeoSeries([prot.geometry.buffer(0).union_all()], crs=prot.crs).buffer(1).buffer(-1).to_crs(4326).simplify(.00002).iloc[0]
+    prot_all = [[[[round(y, 5), round(x, 5)] for x, y in r.coords] for r in [p.exterior, *(h for h in p.interiors if h.length > 0.0008)]]
+                for p in (pu.geoms if pu.geom_type == "MultiPolygon" else [pu]) if p.area > 2e-8]
     Tr = vec("trails"); Tr = Tr[Tr.intersects(cty.buffer(1000))][["TRAILNAME", "TRAILSYSTE", "TRAILMANAG", "geometry"]]
     K = gpd.read_file(C.OUT / "known_falls.gpkg") if (C.OUT / "known_falls.gpkg").exists() else None
     G = vec("geonames")
@@ -1164,7 +1168,7 @@ def step_site():
                         ["RchID", "SegID", "ProjectName", "BedMaterial", "StreamType", "Comments", "URLPage1", "ReportList", "CorridorPlanA"]),
         sga_grade=lines(L1[L1.GradeControl.isin(["Ledge", "Waterfall", "Multiple"])],
                         ["RchID", "StreamName", "GradeControl", "ProjectName", "URL", "ReportList"]),
-        units=units, prot=lines(prot[["NAME", "geometry"]], ["NAME"]),
+        units=units, prot=lines(prot[["NAME", "geometry"]], ["NAME"]), prot_all=prot_all,
         trails=lines(Tr, ["TRAILNAME", "TRAILSYSTE", "TRAILMANAG"]),
         # guidebook facts in our own words (guidebook_facts.json), keyed by the known_falls.csv name
         known=[] if K is None else [{"name": r.name, "how": r.how, "url": r.url, "lat": round(r.geometry.y, 6), "lon": round(r.geometry.x, 6), "f": GBF.get(r.name)}

@@ -221,11 +221,6 @@ kbd{font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding
 .pchart.selon>.co{display:none}.pchart .co rect{fill:var(--accent)}.pchart .co text{font:600 11px var(--mono);fill:var(--accent-ink)}
 .pchart .gr2{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 3;opacity:.8}
 .pchart .mk{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3}.pchart .hv line{stroke:var(--ink);stroke-width:1}.pchart .hv text{fill:var(--ink);font-weight:600}
-.profpanel{border-radius:var(--r-lg)!important;position:absolute;left:50%;transform:translateX(-50%);bottom:24px;width:min(640px,calc(100% - 140px));z-index:1000;background:var(--panel);color:var(--ink);border-radius:var(--chrome-r);box-shadow:0 4px 18px rgba(0,0,0,.35);padding:10px 14px 8px;display:none}
-.profpanel.on{display:block}.profpanel header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}.profpanel header button{all:unset;cursor:pointer;font-size:18px;padding:0 6px;color:var(--mute)}
-.profbtn{background:var(--chrome-bg);border-radius:var(--chrome-r);box-shadow:var(--chrome-sh)}.profbtn button{all:unset;box-sizing:border-box;cursor:pointer;font:600 13px var(--sans);color:var(--ink);padding:8px 12px;min-height:36px;display:block;border-radius:var(--chrome-r)}
-.profbtn button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
-.leaflet-container.drawing{cursor:crosshair}
 /* map marks: fade in as zoom adds them, grow on hover, the selection ring pops (style sheet: Markers, motion) */
 path.mk,path.selring{transform-box:fill-box;transform-origin:center}
 path.mk{animation:mkin .35s var(--ease) both;transition:transform .18s var(--spring)}
@@ -239,7 +234,7 @@ path.selring{animation:ringpop .32s var(--spring)}
 @keyframes pop{0%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
-.chip:active,.cardnav button:active,.rvb button:active,.revbar button:active,.basesw button:active,.profbtn button:active{transform:scale(.95)}
+.chip:active,.cardnav button:active,.rvb button:active,.revbar button:active,.basesw button:active{transform:scale(.95)}
 aside.detail #card>*{animation:rise .4s var(--ease) both}
 aside.detail #card .pp>*{animation:rise .45s var(--ease) both}aside.detail #card .pp>:nth-child(2){animation-delay:40ms}aside.detail #card .pp>:nth-child(3){animation-delay:80ms}aside.detail #card .pp>:nth-child(4){animation-delay:120ms}aside.detail #card .pp>:nth-child(n+5){animation-delay:160ms}
 /* press ripple (style sheet) on the solid buttons */
@@ -257,7 +252,7 @@ aside.detail #card>*:nth-child(2){animation-delay:.04s}aside.detail #card>*:nth-
   .rvb button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--c) 10%,transparent)}
   .rvb button[aria-pressed=true]:hover{background:color-mix(in srgb,var(--c) 88%,#000)}
   .revbar button:hover{background:color-mix(in srgb,var(--accent) 88%,#000);box-shadow:var(--e1)}
-  .basesw button:not([aria-pressed=true]):hover,.profbtn button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+  .basesw button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
   .lyr>button:hover{color:var(--accent)}
   li button:hover .nm{color:var(--accent)}
   .count a:hover,.linkbtn:hover{color:color-mix(in srgb,var(--accent) 80%,#000)}
@@ -416,7 +411,7 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
 </div></div></div>
 <div class="v3d" id="v3d" role="dialog" aria-label="3D view"><header><span class="t" id="v3title">3D view</span><span class="seg" id="v3tex"><button data-t="hill" aria-pressed="true">Hillshade</button><button data-t="aerial" aria-pressed="false">Aerial</button></span><label>Vertical <input type="range" id="v3ex" min="1" max="3" step="0.25" value="1"><span id="v3exv">×1</span></label><button id="v3close" aria-label="Close 3D view">×</button></header><div id="v3c"><div class="v3stat" id="v3stat"></div></div><div class="v3help">Drag to orbit · right-drag or two fingers to pan · scroll or pinch to zoom · the 6 ft person stands at the spot · lidar and aerial: VCGI</div></div>
 <div class="hud" id="hud"><div class="hudprof" id="hudprof"></div></div>
-<div id="map"><div class="profpanel" id="profpanel"><header><span id="pptitle">Profile</span><button id="ppclose" aria-label="Close profile">×</button></header><div id="ppbody"></div></div></div>
+<div id="map"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* light by default; the moon button switches to dark and is remembered */
@@ -718,7 +713,9 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   const RR=L.canvas({pane:'ctx'});  /* every ctx-pane layer must use this one canvas: a second canvas in the pane sits on top and swallows clicks and hovers */
   L.polygon(R.county,{renderer:RR,pane:'ctx',fill:false,color:'#fff',weight:2.5,dashArray:'10 6',opacity:.9,interactive:false}).addTo(map);
   if(HASH.length===3)map.setView([HASH[1],HASH[2]],HASH[0]);else map.fitBounds(L.polygon(R.county).getBounds());
-  for(const p of R.prot)L.polygon(p.g,{renderer:RR,pane:'ctx',color:'#5fd068',weight:1,fillColor:'#5fd068',fillOpacity:.22,opacity:.3}).bindTooltip(esc(p.NAME),{sticky:true}).addTo(REFL.prot);
+  /* public land: one merged shape drawn (single fill, one outer edge), the named shapes on top invisible, only for the hover name */
+  if(R.prot_all)L.polygon(R.prot_all,{renderer:RR,pane:'ctx',color:'#5fd068',weight:1,opacity:.45,fillColor:'#5fd068',fillOpacity:.22,interactive:false}).addTo(REFL.prot);
+  for(const p of R.prot)L.polygon(p.g,{renderer:RR,pane:'ctx',stroke:false,fillOpacity:0,fill:true,...(R.prot_all?{}:{stroke:true,color:'#5fd068',weight:1,opacity:.3,fillColor:'#5fd068',fillOpacity:.22})}).bindTooltip(esc(p.NAME),{sticky:true}).addTo(REFL.prot);
   const TRL=[],TRC=[];
   for(const t of (R.trails||[]))for(const g of t.g){
     const tip=`${esc(t.TRAILNAME)||'Trail'}${t.TRAILSYSTE?'<br>'+esc(t.TRAILSYSTE):''}${t.TRAILMANAG?'<br>Managed by '+esc(t.TRAILMANAG):''}`;
@@ -1204,24 +1201,6 @@ async function sections(C,P,sig){
   C.span=C.below+C.above;
   if(C.onSecs)C.onSecs();
 }
-/* draw-your-own profile: click two points on the map */
-let drawing=null;
-const pc=L.control({position:'topleft'});pc.onAdd=()=>{const d=L.DomUtil.create('div','profbtn');d.innerHTML='<button id="pbtn" aria-pressed="false" title="Click two points on the map to see the ground profile between them">Profile</button>';L.DomEvent.disableClickPropagation(d);d.firstChild.addEventListener('click',()=>drawing?stopDraw():startDraw());return d};pc.addTo(map);
-function startDraw(){stopDraw();drawing={pts:[],line:L.polyline([],{color:'#e2632b',weight:3,dashArray:'6 5',interactive:false,pane:'lbl'}).addTo(map)};$('pbtn').setAttribute('aria-pressed','true');$('pbtn').textContent='Click start point';map.getContainer().classList.add('drawing')}
-function stopDraw(keep){if(!drawing)return;if(!keep)map.removeLayer(drawing.line);drawing=null;$('pbtn').setAttribute('aria-pressed','false');$('pbtn').textContent='Profile';map.getContainer().classList.remove('drawing')}
-let userLine=null;
-map.on('click',async e=>{if(!drawing)return;drawing.pts.push(e.latlng);
-  if(drawing.pts.length===1){$('pbtn').textContent='Click end point';return}
-  const [a,b]=drawing.pts;drawing.line.setLatLngs([a,b]);if(userLine)map.removeLayer(userLine);userLine=drawing.line;stopDraw(true);
-  const P=proj(a.lat,a.lng),A=P.xy([a.lat,a.lng]),B=P.xy([b.lat,b.lng]),Lm=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.min(1500,Math.max(50,Math.round(Lm/1)));
-  const rows=[];for(let i=0;i<=n;i++){const f=i/n;rows.push({d:f*Lm,ll:P.ll([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f])})}
-  $('profpanel').classList.add('on');$('pptitle').textContent=`Profile, ${ft(Lm)} ft`;$('ppbody').innerHTML='<div class="pl">Loading from the VCGI lidar…</div>';
-  try{const z=await demAt(rows.map(r=>r.ll));rows.forEach((r,i)=>r.z=z[i]);chart($('ppbody'),rows,{h:170,label:'Drawn profile',note:'Start (red line’s first click) on the left'})}
-  catch(err){$('ppbody').innerHTML='<div class="pl">Could not reach the VCGI lidar service.</div>'}});
-map.on('mousemove',e=>{if(drawing&&drawing.pts.length===1)drawing.line.setLatLngs([drawing.pts[0],e.latlng])});
-$('ppclose').addEventListener('click',()=>{$('profpanel').classList.remove('on');if(userLine){map.removeLayer(userLine);userLine=null}hover(null)});
-L.DomEvent.disableClickPropagation($('profpanel'));L.DomEvent.disableScrollPropagation($('profpanel'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawing)stopDraw()});
 /* ---- filters ---- */
 function visible(d,skip){return (skip==='unrev'||!state.unrev||!(REV[idOf(d)]||{}).v)&&(skip==='kind'||state.kinds.has(d.kind))&&(skip==='flow'||state.flows.has(d.flow))
   &&(skip==='pub'||!state.pub||d.access!=='Private: unposted custom applies')&&(skip==='flag'||!state.hideFlag||!d.flag)&&(skip==='short'||!state.short||shortOK(d))&&(skip==='decAny'||!state.decAny||!!d.sga_reach)&&(skip==='decHit'||!state.decHit||decHit(d))}
