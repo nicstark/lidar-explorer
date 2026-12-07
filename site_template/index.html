@@ -1158,7 +1158,8 @@ const Drop=L.CircleMarker.extend({
     const p=this._point,r=this._radius,h=1.9*r,cs=r/h,sn=Math.sqrt(1-cs*cs);
     R._setPath(this,`M${p.x},${p.y-h}L${p.x+r*sn},${p.y-r*cs}A${r},${r} 0 1 1 ${p.x-r*sn},${p.y-r*cs}Z`)}});
 const VCOL={real:'#3f9a5c',unsure:'#d9a21b',false:'#c4493d'};
-const isDrop=d=>d.kind==='falls'||d.kind==='cascade reach';
+/* every kind is a circle again (Nic, 2026-12-07); set this back to falls and cascades to bring the droplets back */
+const isDrop=d=>false;
 const radOf=d=>(isDrop(d)?4:4.5)+(isDrop(d)?7:8.5)*Math.sqrt(d.score/MAXS);
 const markStyle=d=>{const v=(REV[idOf(d)]||{}).v;return v==='false'?{color:VCOL.false,weight:1.2,opacity:.7,fillOpacity:.3}:{color:'#121516',weight:1.2,opacity:.85,fillOpacity:.92}};
 function mark(d){
