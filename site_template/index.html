@@ -136,6 +136,11 @@ summary{cursor:pointer;font-weight:600}
 .lbl.rdl span,[data-base] .lbl.rdl span{position:absolute;white-space:nowrap;font:600 12px/1 "Source Sans 3","Source Sans Pro",var(--sans);letter-spacing:.02em;color:#3a3c4a;
   text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 3px rgba(255,255,255,.6)}
 .lbl.rdl.hw span{font-weight:700}
+/* place labels (brand kit): towns bold caps navy, neighboring towns gray, villages semibold navy, all with the 60% white halo */
+.lbl.plc span,[data-base] .lbl.plc span{position:absolute;white-space:nowrap;font:600 12.5px/1 "Source Sans 3","Source Sans Pro",var(--sans);color:#172340;
+  text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 4px rgba(255,255,255,.6)}
+.lbl.plc.town span{font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.lbl.plc.nb span{color:#696d81}
 [data-base=hill] .lbl span{color:#1d2326;text-shadow:0 0 3px #fff,0 0 2px #fff}
 [data-base=hill] .lbl.stream span{color:#1f5f99}[data-base=hill] .lbl.wma span{color:#24702e}
 /* spotlight lens. Leaflet panes have no size, and a mask on a zero-size box is skipped, so the lens pane gets a big box
@@ -427,7 +432,6 @@ const aerial=L.layerGroup([L.tileLayer('https://services.arcgisonline.com/arcgis
 const hill=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,zIndex:2,attribution:'Lidar: VCGI'});
 const EA='https://services.arcgisonline.com/arcgis/rest/services/Reference/';
 /* Esri road and place labels sit in their own pane above the line layers (parcels, streams, trails) and below the candidates */
-const placesRef=L.tileLayer(EA+'World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{pane:'reflbl',maxZoom:19,zIndex:6,attribution:'Places: Esri'});
 /* four views (style sheet: Spotlight): spotlight = aerial with a feathered lidar lens that follows the mouse (desktop only),
    lidar, aerial, mixed = lidar multiplied over the aerial. V cycles them, [ and ] size the lens like a brush. */
 map.createPane('spot');const SP=map.getPane('spot');SP.style.zIndex=250;SP.style.pointerEvents='none';
@@ -439,7 +443,7 @@ SP.style.setProperty('--r',spotR+'px');
 function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='aerial';base=b;try{localStorage.setItem('rutland-falls-base2',b)}catch(e){}
   [aerial,hill,hillTop].forEach(l=>map.removeLayer(l));(b==='hill'?hill:aerial).addTo(map);if(b==='spot'||b==='mixed')hillTop.addTo(map);
   SP.classList.toggle('lens',b==='spot');SP.classList.toggle('mix',b==='mixed');
-  placesRef.addTo(map);document.body.dataset.base=b==='hill'?'hill':'aerial';
+  document.body.dataset.base=b==='hill'?'hill':'aerial';
   document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill()}
 const bc=L.control({position:'topright'});bc.onAdd=()=>{const d=L.DomUtil.create('div','basesw');d.innerHTML=MODES.map(([k,n])=>`<button data-b="${k}" aria-pressed="false"${k==='spot'?' title="Lidar lens follows the mouse. [ and ] change its size, V cycles the views."':''}>${n}</button>`).join('');L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.b)});return d};bc.addTo(map);
 const pillEl=L.DomUtil.create('div','modepill',map.getContainer());let pillT;
@@ -510,7 +514,7 @@ function labelRoads(){RDL.clearLayers();const z=map.getZoom();if(z<12||!RDF.leng
       boxes.push(c.c);placed++;
       L.marker(map.containerPointToLatLng(c.c),{pane:'roadlbl',interactive:false,keyboard:false,icon:lab(n,'rdl'+(o.t===0?' hw':''),ang)}).addTo(RDL)}}}
 map.on('moveend',loadRoads);map.on('zoomend',()=>{RDL.clearLayers()});loadRoads();
-map.attributionControl.addAttribution('Roads: VCGI E911');
+map.attributionControl.addAttribution('Roads: VCGI E911, place names: VCGI geographic names');
 const lab=(t,cls,a)=>L.divIcon({className:'lbl '+cls,html:`<span style="transform:translate(-50%,-50%) rotate(${a||0}deg)">${esc(t)}</span>`,iconSize:[0,0]});
 /* ---- reference layers ---- */
 /* ---- structures: distance rings around every E911 footprint (one canvas, redrawn on move), outlines from VCGI at zoom 16+ ---- */
@@ -727,13 +731,21 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   for(const x of R.sga_gorge)for(const g of x.g)L.polyline(g,{renderer:DR,pane:'dec',color:'#ff3d7f',weight:7,opacity:.7}).bindTooltip(`DEC field-walked: in rock gorge<br>${esc(x.RchID)} ${esc(x.SegID)}<br><i>click for details</i>`,{sticky:true}).bindPopup(()=>decPopup(x,2),{maxWidth:320}).addTo(REFL.sgaG);
   UI=R.unitinfo||{};UAVG=R.unit_avg;GBK=R.known||[];RPH=R.rockph||{};GAUGES=R.gauges||[];if(D.length)draw();
   drawLocator(R);TOWNS=R.towns||[];
-  const TL=L.layerGroup();
+  /* place names drawn here instead of the Esri places tiles: towns at zoom 13 and out, villages and hamlets from 12
+     (skipping one that repeats a town name while that town's label shows) */
+  map.createPane('placelbl');map.getPane('placelbl').style.zIndex=426;map.getPane('placelbl').style.pointerEvents='none';
+  const PL=L.layerGroup().addTo(map),TWN=new Set([...(R.towns||[]),...(R.ntowns||[])].map(t=>t.n.toLowerCase()));
+  /* county towns first, then neighbors, then villages; a label that would overlap one already placed is skipped */
+  const plz=()=>{const z=map.getZoom(),box=[];PL.clearLayers();
+    const put=(c,n,cls,w,h)=>{const p=map.latLngToContainerPoint(c),b=[p.x-w/2-4,p.y-h/2-3,p.x+w/2+4,p.y+h/2+3];
+      if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return;box.push(b);
+      L.marker(c,{pane:'placelbl',interactive:false,keyboard:false,icon:lab(n,cls)}).addTo(PL)};
+    if(z<=13){for(const t of (R.towns||[]))put(t.c,t.n,'plc town',t.n.length*10.2,14);for(const t of (R.ntowns||[]))put(t.c,t.n,'plc town nb',t.n.length*10.2,14)}
+    if(z>=12)for(const p of (R.places||[]))if(!(z<=13&&TWN.has(p.n.toLowerCase())))put(p.c,p.n,'plc',p.n.length*6.6,13)};
+  map.on('zoomend',plz);plz();
   for(const t of (R.town_lines||[]))for(const g of t.g){
     L.polyline(g,{renderer:RR,pane:'ctx',color:'#fff',weight:4.5,opacity:.55,interactive:false}).addTo(REFL.towns);
     L.polyline(g,{renderer:RR,pane:'ctx',color:'#1d1d1d',weight:1.8,dashArray:'8 4 2 4',opacity:.95,interactive:false}).addTo(REFL.towns)}
-  for(const t of (R.towns||[]))L.marker(t.c,{pane:'lbl',interactive:false,icon:L.divIcon({className:'twlbl',html:`<span>${esc(t.n)}</span>`,iconSize:null})}).addTo(TL);
-  const twl=()=>{map.hasLayer(REFL.towns)&&map.getZoom()<=13?TL.addTo(map):map.removeLayer(TL)};
-  map.on('zoomend',twl);REFL.towns.on('add remove',()=>setTimeout(twl));twl();
   for(const u of R.units){const I=UI[u.CODE]||{};
     L.polygon(u.g,{renderer:RR,pane:'ctx',color:'#333',weight:.6,fillColor:rateCol(u.rate),fillOpacity:.45})
       .bindTooltip(`<b>${esc(u.CODE)}${I.name?': '+esc(I.name):''}</b><br><span style="font-weight:400">Click to learn about it</span>`,{sticky:true})

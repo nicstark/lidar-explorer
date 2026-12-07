@@ -1,0 +1,1715 @@
+{
+"source": "VCGI Vermont Geographic Names (GNIS), GNTYPE Populated Place, fetched 2026-12-07; subdivisions (Acres, Estates, Development, Heights, Park...) and duplicates dropped; places marked (historical) dropped",
+"places": [
+{
+"n": "Alfrecha",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.56424,
+-72.97261
+],
+"gnis": 1456137
+},
+{
+"n": "Andover",
+"town": "Andover",
+"cty": "Windsor",
+"c": [
+43.2773,
+-72.69676
+],
+"gnis": 1456162
+},
+{
+"n": "Avalon Beach",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.64007,
+-73.22511
+],
+"gnis": 1456190
+},
+{
+"n": "Beanville",
+"town": "Randolph",
+"cty": "Orange",
+"c": [
+43.9009,
+-72.65594
+],
+"gnis": 1921318
+},
+{
+"n": "Belmont",
+"town": "Mount Holly",
+"cty": "Rutland",
+"c": [
+43.41563,
+-72.82232
+],
+"gnis": 1460597
+},
+{
+"n": "Benson",
+"town": "Benson",
+"cty": "Rutland",
+"c": [
+43.70701,
+-73.31123
+],
+"gnis": 1456394
+},
+{
+"n": "Benson Landing",
+"town": "Benson",
+"cty": "Rutland",
+"c": [
+43.7284,
+-73.36762
+],
+"gnis": 1456396
+},
+{
+"n": "Blissville",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.59312,
+-73.22983
+],
+"gnis": 1456473
+},
+{
+"n": "Bomoseen",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.64368,
+-73.19872
+],
+"gnis": 1456519
+},
+{
+"n": "Bowlsville",
+"town": "Mount Holly",
+"cty": "Rutland",
+"c": [
+43.44785,
+-72.85205
+],
+"gnis": 1460636
+},
+{
+"n": "Braintree Hill",
+"town": "Braintree",
+"cty": "Orange",
+"c": [
+43.96951,
+-72.68844
+],
+"gnis": 1460390
+},
+{
+"n": "Brandon",
+"town": "Brandon",
+"cty": "Rutland",
+"c": [
+43.79812,
+-73.08761
+],
+"gnis": 1460649
+},
+{
+"n": "Bread Loaf",
+"town": "Ripton",
+"cty": "Addison",
+"c": [
+43.9534,
+-72.99261
+],
+"gnis": 1460655
+},
+{
+"n": "Brewers Corner",
+"town": "Mendon",
+"cty": "Rutland",
+"c": [
+43.61923,
+-72.87677
+],
+"gnis": 1460398
+},
+{
+"n": "Bridgewater Center",
+"town": "Bridgewater",
+"cty": "Windsor",
+"c": [
+43.61646,
+-72.65926
+],
+"gnis": 1456565
+},
+{
+"n": "Bridgewater Corners",
+"town": "Bridgewater",
+"cty": "Windsor",
+"c": [
+43.5884,
+-72.65593
+],
+"gnis": 1456566
+},
+{
+"n": "Bromley Village",
+"town": "Peru",
+"cty": "Bennington",
+"c": [
+43.21202,
+-72.94316
+],
+"gnis": 1920203
+},
+{
+"n": "Burnham Hollow",
+"town": "Middletown Springs",
+"cty": "Rutland",
+"c": [
+43.48424,
+-73.14733
+],
+"gnis": 1456667
+},
+{
+"n": "Butternut",
+"town": "Pawlet",
+"cty": "Rutland",
+"c": [
+43.37535,
+-73.20233
+],
+"gnis": 1456697
+},
+{
+"n": "Camp Brook",
+"town": "Bethel",
+"cty": "Windsor",
+"c": [
+43.85034,
+-72.69316
+],
+"gnis": 1456727
+},
+{
+"n": "Castleton",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.61062,
+-73.17983
+],
+"gnis": 1456785
+},
+{
+"n": "Castleton Corners",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.6084,
+-73.20789
+],
+"gnis": 1456786
+},
+{
+"n": "Center Rutland",
+"town": "Rutland Town",
+"cty": "Rutland",
+"c": [
+43.60451,
+-73.0115
+],
+"gnis": 1456822
+},
+{
+"n": "Chateauguay",
+"town": "Bridgewater",
+"cty": "Windsor",
+"c": [
+43.66035,
+-72.69482
+],
+"gnis": 1456862
+},
+{
+"n": "Chippenhook",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.5184,
+-73.01399
+],
+"gnis": 1456884
+},
+{
+"n": "Chittenden",
+"town": "Chittenden",
+"cty": "Rutland",
+"c": [
+43.70784,
+-72.94816
+],
+"gnis": 1460723
+},
+{
+"n": "Clarendon",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.51618,
+-72.96983
+],
+"gnis": 1456894
+},
+{
+"n": "Clarendon Springs",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.54785,
+-73.02233
+],
+"gnis": 1456897
+},
+{
+"n": "Cold River",
+"town": "Shrewsbury",
+"cty": "Rutland",
+"c": [
+43.53951,
+-72.8751
+],
+"gnis": 1460403
+},
+{
+"n": "Cold Spring",
+"town": "West Haven",
+"cty": "Rutland",
+"c": [
+43.67145,
+-73.40678
+],
+"gnis": 1460404
+},
+{
+"n": "Cornwall",
+"town": "Cornwall",
+"cty": "Addison",
+"c": [
+43.96089,
+-73.2104
+],
+"gnis": 1457024
+},
+{
+"n": "Cream Hill",
+"town": "Shoreham",
+"cty": "Addison",
+"c": [
+43.93145,
+-73.33984
+],
+"gnis": 1457054
+},
+{
+"n": "Crystal Beach",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.65951,
+-73.19011
+],
+"gnis": 1457064
+},
+{
+"n": "Cuttingsville",
+"town": "Shrewsbury",
+"cty": "Rutland",
+"c": [
+43.4884,
+-72.88232
+],
+"gnis": 1460770
+},
+{
+"n": "Danby",
+"town": "Danby",
+"cty": "Rutland",
+"c": [
+43.34618,
+-72.99538
+],
+"gnis": 1460774
+},
+{
+"n": "Danby Four Corners",
+"town": "Danby",
+"cty": "Rutland",
+"c": [
+43.3548,
+-73.04677
+],
+"gnis": 1460775
+},
+{
+"n": "Dorset",
+"town": "Dorset",
+"cty": "Bennington",
+"c": [
+43.2548,
+-73.09872
+],
+"gnis": 1460794
+},
+{
+"n": "East Clarendon",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.52479,
+-72.93899
+],
+"gnis": 1461815
+},
+{
+"n": "East Dorset",
+"town": "Dorset",
+"cty": "Bennington",
+"c": [
+43.2398,
+-73.00927
+],
+"gnis": 1460824
+},
+{
+"n": "East Hubbardton",
+"town": "Hubbardton",
+"cty": "Rutland",
+"c": [
+43.69312,
+-73.13817
+],
+"gnis": 1457293
+},
+{
+"n": "East Middlebury",
+"town": "Middlebury",
+"cty": "Addison",
+"c": [
+43.97339,
+-73.10623
+],
+"gnis": 1460830
+},
+{
+"n": "East Pittsford",
+"town": "Pittsford",
+"cty": "Rutland",
+"c": [
+43.67118,
+-72.94288
+],
+"gnis": 1460835
+},
+{
+"n": "East Poultney",
+"town": "Poultney",
+"cty": "Rutland",
+"c": [
+43.52646,
+-73.20455
+],
+"gnis": 1457309
+},
+{
+"n": "East Rupert",
+"town": "Rupert",
+"cty": "Bennington",
+"c": [
+43.27313,
+-73.12511
+],
+"gnis": 1460836
+},
+{
+"n": "East Shoreham",
+"town": "Shoreham",
+"cty": "Addison",
+"c": [
+43.86034,
+-73.25289
+],
+"gnis": 1457321
+},
+{
+"n": "East Wallingford",
+"town": "Wallingford",
+"cty": "Rutland",
+"c": [
+43.44952,
+-72.87593
+],
+"gnis": 1460837
+},
+{
+"n": "East Wells",
+"town": "Wells",
+"cty": "Rutland",
+"c": [
+43.42174,
+-73.14122
+],
+"gnis": 1460414
+},
+{
+"n": "Emerson",
+"town": "Rochester",
+"cty": "Windsor",
+"c": [
+43.8409,
+-72.79705
+],
+"gnis": 1460851
+},
+{
+"n": "Fair Haven",
+"town": "Fair Haven",
+"cty": "Rutland",
+"c": [
+43.59479,
+-73.26567
+],
+"gnis": 1457388
+},
+{
+"n": "Farmingdale",
+"town": "Middlebury",
+"cty": "Addison",
+"c": [
+43.96478,
+-73.13512
+],
+"gnis": 1460416
+},
+{
+"n": "Fernville",
+"town": "Leicester",
+"cty": "Addison",
+"c": [
+43.8609,
+-73.06789
+],
+"gnis": 1460870
+},
+{
+"n": "Florence",
+"town": "Pittsford",
+"cty": "Rutland",
+"c": [
+43.71645,
+-73.0615
+],
+"gnis": 1457459
+},
+{
+"n": "Forest Dale",
+"town": "Brandon",
+"cty": "Rutland",
+"c": [
+43.82784,
+-73.05372
+],
+"gnis": 1460880
+},
+{
+"n": "Freedleyville",
+"town": "Dorset",
+"cty": "Bennington",
+"c": [
+43.25757,
+-73.00788
+],
+"gnis": 1460882
+},
+{
+"n": "Gaysville",
+"town": "Stockbridge",
+"cty": "Windsor",
+"c": [
+43.7784,
+-72.69899
+],
+"gnis": 1457531
+},
+{
+"n": "Gorhamtown",
+"town": "Poultney",
+"cty": "Rutland",
+"c": [
+43.57285,
+-73.19066
+],
+"gnis": 1460422
+},
+{
+"n": "Goshen",
+"town": "Goshen",
+"cty": "Addison",
+"c": [
+43.84951,
+-73.02206
+],
+"gnis": 1460914
+},
+{
+"n": "Grahamsville",
+"town": "Ludlow",
+"cty": "Windsor",
+"c": [
+43.41979,
+-72.70676
+],
+"gnis": 1457594
+},
+{
+"n": "Grangerville",
+"town": "Pittsford",
+"cty": "Rutland",
+"c": [
+43.7234,
+-73.00566
+],
+"gnis": 1921902
+},
+{
+"n": "Hancock",
+"town": "Hancock",
+"cty": "Addison",
+"c": [
+43.92618,
+-72.84122
+],
+"gnis": 1460955
+},
+{
+"n": "Healdville",
+"town": "Mount Holly",
+"cty": "Rutland",
+"c": [
+43.43146,
+-72.76565
+],
+"gnis": 1460979
+},
+{
+"n": "Hortonia",
+"town": "Hubbardton",
+"cty": "Rutland",
+"c": [
+43.74534,
+-73.22317
+],
+"gnis": 1457899
+},
+{
+"n": "Hortonville",
+"town": "Mount Holly",
+"cty": "Rutland",
+"c": [
+43.46979,
+-72.80482
+],
+"gnis": 1461006
+},
+{
+"n": "Hough Crossing",
+"town": "Orwell",
+"cty": "Addison",
+"c": [
+43.82645,
+-73.31762
+],
+"gnis": 1460425
+},
+{
+"n": "Hubbardton",
+"town": "Hubbardton",
+"cty": "Rutland",
+"c": [
+43.70729,
+-73.18428
+],
+"gnis": 1457926
+},
+{
+"n": "Hyde Manor",
+"town": "Sudbury",
+"cty": "Rutland",
+"c": [
+43.7834,
+-73.20261
+],
+"gnis": 1457954
+},
+{
+"n": "Hydeville",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.60562,
+-73.22817
+],
+"gnis": 1457957
+},
+{
+"n": "Ira",
+"town": "Ira",
+"cty": "Rutland",
+"c": [
+43.53451,
+-73.06205
+],
+"gnis": 1457969
+},
+{
+"n": "Jerusalem",
+"town": "Rochester",
+"cty": "Windsor",
+"c": [
+43.8384,
+-72.77372
+],
+"gnis": 1461021
+},
+{
+"n": "Killington",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.67757,
+-72.77982
+],
+"gnis": 1848619
+},
+{
+"n": "Killington Village",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.64007,
+-72.79344
+],
+"gnis": 1921955
+},
+{
+"n": "Killington Village",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.65812,
+-72.79024
+],
+"gnis": 2807149
+},
+{
+"n": "Lake Dunmore",
+"town": "Salisbury",
+"cty": "Addison",
+"c": [
+43.90895,
+-73.08706
+],
+"gnis": 1461054
+},
+{
+"n": "Landgrove Town Center",
+"town": "Landgrove",
+"cty": "Bennington",
+"c": [
+43.23674,
+-72.86482
+],
+"gnis": 1920300
+},
+{
+"n": "Leicester",
+"town": "Leicester",
+"cty": "Addison",
+"c": [
+43.86673,
+-73.10789
+],
+"gnis": 1461063
+},
+{
+"n": "Leicester Junction",
+"town": "Leicester",
+"cty": "Addison",
+"c": [
+43.8559,
+-73.15039
+],
+"gnis": 1458191
+},
+{
+"n": "Lilliesville",
+"town": "Bethel",
+"cty": "Windsor",
+"c": [
+43.81951,
+-72.69399
+],
+"gnis": 1458207
+},
+{
+"n": "Londonderry",
+"town": "Londonderry",
+"cty": "Windham",
+"c": [
+43.22646,
+-72.80649
+],
+"gnis": 1461093
+},
+{
+"n": "Lower Granville",
+"town": "Granville",
+"cty": "Addison",
+"c": [
+43.9684,
+-72.84289
+],
+"gnis": 1461104
+},
+{
+"n": "Ludlow",
+"town": "Ludlow",
+"cty": "Windsor",
+"c": [
+43.39591,
+-72.70065
+],
+"gnis": 1458312
+},
+{
+"n": "Lympus",
+"town": "Bethel",
+"cty": "Windsor",
+"c": [
+43.82229,
+-72.71899
+],
+"gnis": 1458842
+},
+{
+"n": "Mendon",
+"town": "Mendon",
+"cty": "Rutland",
+"c": [
+43.65146,
+-72.92705
+],
+"gnis": 1461139
+},
+{
+"n": "Michigan",
+"town": "Chittenden",
+"cty": "Rutland",
+"c": [
+43.78951,
+-72.88483
+],
+"gnis": 1461143
+},
+{
+"n": "Middletown",
+"town": "Andover",
+"cty": "Windsor",
+"c": [
+43.28396,
+-72.7301
+],
+"gnis": 1458443
+},
+{
+"n": "Middletown Springs",
+"town": "Middletown Springs",
+"cty": "Rutland",
+"c": [
+43.48563,
+-73.11816
+],
+"gnis": 1458445
+},
+{
+"n": "Mount Holly",
+"town": "Mount Holly",
+"cty": "Rutland",
+"c": [
+43.45229,
+-72.82482
+],
+"gnis": 1461178
+},
+{
+"n": "Mount Pleasant",
+"town": "Brandon",
+"cty": "Rutland",
+"c": [
+43.8084,
+-73.089
+],
+"gnis": 1461180
+},
+{
+"n": "Mount Tabor",
+"town": "Mount Tabor",
+"cty": "Rutland",
+"c": [
+43.35063,
+-72.9826
+],
+"gnis": 1461722
+},
+{
+"n": "Neshobe Beach",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.63923,
+-73.20844
+],
+"gnis": 1458664
+},
+{
+"n": "New Boston",
+"town": "Stockbridge",
+"cty": "Windsor",
+"c": [
+43.8209,
+-72.76427
+],
+"gnis": 1461204
+},
+{
+"n": "North Chittenden",
+"town": "Chittenden",
+"cty": "Rutland",
+"c": [
+43.74034,
+-72.97594
+],
+"gnis": 1461223
+},
+{
+"n": "North Clarendon",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.56674,
+-72.96538
+],
+"gnis": 1458721
+},
+{
+"n": "North Dorset",
+"town": "Dorset",
+"cty": "Bennington",
+"c": [
+43.28396,
+-73.00233
+],
+"gnis": 1461224
+},
+{
+"n": "North Landgrove",
+"town": "Landgrove",
+"cty": "Bennington",
+"c": [
+43.2598,
+-72.84871
+],
+"gnis": 1461230
+},
+{
+"n": "North Pawlet",
+"town": "Pawlet",
+"cty": "Rutland",
+"c": [
+43.38285,
+-73.204
+],
+"gnis": 1458751
+},
+{
+"n": "North Rupert",
+"town": "Rupert",
+"cty": "Bennington",
+"c": [
+43.29952,
+-73.14566
+],
+"gnis": 1458758
+},
+{
+"n": "North Sherburne",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.71034,
+-72.82733
+],
+"gnis": 1461233
+},
+{
+"n": "North Shrewsbury",
+"town": "Shrewsbury",
+"cty": "Rutland",
+"c": [
+43.52896,
+-72.82705
+],
+"gnis": 1458760
+},
+{
+"n": "North Windham",
+"town": "Londonderry",
+"cty": "Windham",
+"c": [
+43.21758,
+-72.73982
+],
+"gnis": 1458773
+},
+{
+"n": "Notown",
+"town": "Stockbridge",
+"cty": "Windsor",
+"c": [
+43.69507,
+-72.71816
+],
+"gnis": 1460441
+},
+{
+"n": "Orwell",
+"town": "Orwell",
+"cty": "Addison",
+"c": [
+43.80395,
+-73.29789
+],
+"gnis": 1458855
+},
+{
+"n": "Pawlet",
+"town": "Pawlet",
+"cty": "Rutland",
+"c": [
+43.34674,
+-73.17622
+],
+"gnis": 1458912
+},
+{
+"n": "Peru",
+"town": "Peru",
+"cty": "Bennington",
+"c": [
+43.2298,
+-72.89788
+],
+"gnis": 1461264
+},
+{
+"n": "Peth",
+"town": "Braintree",
+"cty": "Orange",
+"c": [
+43.97006,
+-72.66788
+],
+"gnis": 1458948
+},
+{
+"n": "Pierces Corner",
+"town": "Clarendon",
+"cty": "Rutland",
+"c": [
+43.54118,
+-72.95399
+],
+"gnis": 1460444
+},
+{
+"n": "Pinnacle Ridge",
+"town": "Rutland Town",
+"cty": "Rutland",
+"c": [
+43.66007,
+-72.99844
+],
+"gnis": 1922035
+},
+{
+"n": "Piper Crossing",
+"town": "Middlebury",
+"cty": "Addison",
+"c": [
+43.96895,
+-73.16484
+],
+"gnis": 1460445
+},
+{
+"n": "Pittsfield",
+"town": "Pittsfield",
+"cty": "Rutland",
+"c": [
+43.77229,
+-72.81288
+],
+"gnis": 1461283
+},
+{
+"n": "Pittsford",
+"town": "Pittsford",
+"cty": "Rutland",
+"c": [
+43.70673,
+-73.02816
+],
+"gnis": 1458990
+},
+{
+"n": "Plymouth",
+"town": "Plymouth",
+"cty": "Windsor",
+"c": [
+43.5359,
+-72.72149
+],
+"gnis": 1459015
+},
+{
+"n": "Plymouth Union",
+"town": "Plymouth",
+"cty": "Windsor",
+"c": [
+43.53007,
+-72.73871
+],
+"gnis": 1459020
+},
+{
+"n": "Point of Pines",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.62284,
+-73.23067
+],
+"gnis": 1459024
+},
+{
+"n": "Poultney",
+"town": "Poultney",
+"cty": "Rutland",
+"c": [
+43.51701,
+-73.23622
+],
+"gnis": 1459064
+},
+{
+"n": "Proctor",
+"town": "Proctor",
+"cty": "Rutland",
+"c": [
+43.66062,
+-73.03566
+],
+"gnis": 1459076
+},
+{
+"n": "Prospect Hill",
+"town": "Rutland Town",
+"cty": "Rutland",
+"c": [
+43.65701,
+-72.97372
+],
+"gnis": 1461298
+},
+{
+"n": "Randolph",
+"town": "Randolph",
+"cty": "Orange",
+"c": [
+43.92507,
+-72.66594
+],
+"gnis": 1459140
+},
+{
+"n": "Ransomvale",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.65757,
+-73.1315
+],
+"gnis": 1922065
+},
+{
+"n": "Reedville",
+"town": "Chester",
+"cty": "Windsor",
+"c": [
+43.26202,
+-72.65787
+],
+"gnis": 1459162
+},
+{
+"n": "Richville",
+"town": "Shoreham",
+"cty": "Addison",
+"c": [
+43.87395,
+-73.27178
+],
+"gnis": 1460449
+},
+{
+"n": "Ripton",
+"town": "Ripton",
+"cty": "Addison",
+"c": [
+43.97367,
+-73.034
+],
+"gnis": 1461330
+},
+{
+"n": "Riverside",
+"town": "Stockbridge",
+"cty": "Windsor",
+"c": [
+43.75923,
+-72.72344
+],
+"gnis": 1459198
+},
+{
+"n": "Robinson",
+"town": "Rochester",
+"cty": "Windsor",
+"c": [
+43.85923,
+-72.87233
+],
+"gnis": 1461343
+},
+{
+"n": "Rochester",
+"town": "Rochester",
+"cty": "Windsor",
+"c": [
+43.87451,
+-72.80788
+],
+"gnis": 1461345
+},
+{
+"n": "Rupert",
+"town": "Rupert",
+"cty": "Bennington",
+"c": [
+43.2598,
+-73.22289
+],
+"gnis": 1459283
+},
+{
+"n": "Russellville",
+"town": "Shrewsbury",
+"cty": "Rutland",
+"c": [
+43.48936,
+-72.84056
+],
+"gnis": 1461727
+},
+{
+"n": "Rutland",
+"town": "Rutland City",
+"cty": "Rutland",
+"c": [
+43.61062,
+-72.97261
+],
+"gnis": 1461361
+},
+{
+"n": "Salisbury",
+"town": "Salisbury",
+"cty": "Addison",
+"c": [
+43.89645,
+-73.09984
+],
+"gnis": 1461370
+},
+{
+"n": "Salisbury Station",
+"town": "Salisbury",
+"cty": "Addison",
+"c": [
+43.91812,
+-73.16095
+],
+"gnis": 1459354
+},
+{
+"n": "Satans Kingdom",
+"town": "Leicester",
+"cty": "Addison",
+"c": [
+43.87645,
+-73.06428
+],
+"gnis": 1461375
+},
+{
+"n": "Scottsville",
+"town": "Danby",
+"cty": "Rutland",
+"c": [
+43.39257,
+-73.00788
+],
+"gnis": 1459436
+},
+{
+"n": "Sherburne Center",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.65923,
+-72.77399
+],
+"gnis": 1461395
+},
+{
+"n": "Sherwood Forest",
+"town": "Londonderry",
+"cty": "Windham",
+"c": [
+43.22841,
+-72.84065
+],
+"gnis": 1461684
+},
+{
+"n": "Shoreham",
+"town": "Shoreham",
+"cty": "Addison",
+"c": [
+43.89367,
+-73.31595
+],
+"gnis": 1459499
+},
+{
+"n": "Shrewsbury",
+"town": "Shrewsbury",
+"cty": "Rutland",
+"c": [
+43.50896,
+-72.86677
+],
+"gnis": 1459502
+},
+{
+"n": "Simonsville",
+"town": "Andover",
+"cty": "Windsor",
+"c": [
+43.25785,
+-72.71593
+],
+"gnis": 1459516
+},
+{
+"n": "Smithville",
+"town": "Ludlow",
+"cty": "Windsor",
+"c": [
+43.38813,
+-72.66787
+],
+"gnis": 1459547
+},
+{
+"n": "South Dorset",
+"town": "Dorset",
+"cty": "Bennington",
+"c": [
+43.22258,
+-73.07344
+],
+"gnis": 1461428
+},
+{
+"n": "South End",
+"town": "Mount Tabor",
+"cty": "Rutland",
+"c": [
+43.3173,
+-72.9926
+],
+"gnis": 1461430
+},
+{
+"n": "South Poultney",
+"town": "Poultney",
+"cty": "Rutland",
+"c": [
+43.47563,
+-73.23594
+],
+"gnis": 1459608
+},
+{
+"n": "South Sherburne",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.60535,
+-72.75232
+],
+"gnis": 1854091
+},
+{
+"n": "South Wallingford",
+"town": "Wallingford",
+"cty": "Rutland",
+"c": [
+43.41285,
+-72.9926
+],
+"gnis": 1461450
+},
+{
+"n": "Stacy Crossroads",
+"town": "Benson",
+"cty": "Rutland",
+"c": [
+43.75506,
+-73.30956
+],
+"gnis": 1460460
+},
+{
+"n": "Stockbridge",
+"town": "Stockbridge",
+"cty": "Windsor",
+"c": [
+43.78618,
+-72.75371
+],
+"gnis": 1461473
+},
+{
+"n": "Sudbury",
+"town": "Sudbury",
+"cty": "Rutland",
+"c": [
+43.79923,
+-73.20456
+],
+"gnis": 1459766
+},
+{
+"n": "Sugar Hollow",
+"town": "Brandon",
+"cty": "Rutland",
+"c": [
+43.76201,
+-73.02289
+],
+"gnis": 1922143
+},
+{
+"n": "Sugarwood Hill",
+"town": "Rutland Town",
+"cty": "Rutland",
+"c": [
+43.66535,
+-72.98566
+],
+"gnis": 1922146
+},
+{
+"n": "Talcville",
+"town": "Rochester",
+"cty": "Windsor",
+"c": [
+43.85868,
+-72.80538
+],
+"gnis": 1461507
+},
+{
+"n": "Tarbellville",
+"town": "Mount Holly",
+"cty": "Rutland",
+"c": [
+43.40868,
+-72.84121
+],
+"gnis": 1461510
+},
+{
+"n": "Telemark Village",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.66868,
+-72.80427
+],
+"gnis": 1922151
+},
+{
+"n": "The Island",
+"town": "Weston",
+"cty": "Windsor",
+"c": [
+43.25452,
+-72.79482
+],
+"gnis": 1461532
+},
+{
+"n": "The Woods",
+"town": "Killington",
+"cty": "Rutland",
+"c": [
+43.6609,
+-72.79316
+],
+"gnis": 1922154
+},
+{
+"n": "Thompsonburg",
+"town": "Londonderry",
+"cty": "Windham",
+"c": [
+43.20785,
+-72.7801
+],
+"gnis": 1461540
+},
+{
+"n": "Tinmouth",
+"town": "Tinmouth",
+"cty": "Rutland",
+"c": [
+43.44868,
+-73.04955
+],
+"gnis": 1459912
+},
+{
+"n": "Tupper",
+"town": "Rochester",
+"cty": "Windsor",
+"c": [
+43.80729,
+-72.78483
+],
+"gnis": 1461554
+},
+{
+"n": "Tyson",
+"town": "Plymouth",
+"cty": "Windsor",
+"c": [
+43.46535,
+-72.7051
+],
+"gnis": 1922665
+},
+{
+"n": "Wallingford",
+"town": "Wallingford",
+"cty": "Rutland",
+"c": [
+43.47174,
+-72.97733
+],
+"gnis": 1461573
+},
+{
+"n": "Wells",
+"town": "Wells",
+"cty": "Rutland",
+"c": [
+43.41729,
+-73.20427
+],
+"gnis": 1460102
+},
+{
+"n": "West Bethel",
+"town": "Bethel",
+"cty": "Windsor",
+"c": [
+43.85007,
+-72.69399
+],
+"gnis": 1922702
+},
+{
+"n": "West Braintree",
+"town": "Braintree",
+"cty": "Orange",
+"c": [
+43.97229,
+-72.74677
+],
+"gnis": 1456547
+},
+{
+"n": "West Bridgewater",
+"town": "Bridgewater",
+"cty": "Windsor",
+"c": [
+43.60007,
+-72.74871
+],
+"gnis": 1460121
+},
+{
+"n": "West Bridport",
+"town": "Bridport",
+"cty": "Addison",
+"c": [
+43.95672,
+-73.39595
+],
+"gnis": 1460471
+},
+{
+"n": "West Castleton",
+"town": "Castleton",
+"cty": "Rutland",
+"c": [
+43.65895,
+-73.23178
+],
+"gnis": 1460124
+},
+{
+"n": "West Cornwall",
+"town": "Cornwall",
+"cty": "Addison",
+"c": [
+43.94367,
+-73.23456
+],
+"gnis": 1460129
+},
+{
+"n": "West Haven",
+"town": "West Haven",
+"cty": "Rutland",
+"c": [
+43.65145,
+-73.34734
+],
+"gnis": 1460145
+},
+{
+"n": "West Pawlet",
+"town": "Pawlet",
+"cty": "Rutland",
+"c": [
+43.35368,
+-73.25205
+],
+"gnis": 1460165
+},
+{
+"n": "West Rupert",
+"town": "Rupert",
+"cty": "Bennington",
+"c": [
+43.23869,
+-73.24289
+],
+"gnis": 1460168
+},
+{
+"n": "West Rutland",
+"town": "West Rutland",
+"cty": "Rutland",
+"c": [
+43.59312,
+-73.04511
+],
+"gnis": 1460169
+},
+{
+"n": "West Salisbury",
+"town": "Salisbury",
+"cty": "Addison",
+"c": [
+43.92284,
+-73.15123
+],
+"gnis": 1460170
+},
+{
+"n": "West Tinmouth",
+"town": "Tinmouth",
+"cty": "Rutland",
+"c": [
+43.41896,
+-73.11927
+],
+"gnis": 1460474
+},
+{
+"n": "Weston",
+"town": "Weston",
+"cty": "Windsor",
+"c": [
+43.29119,
+-72.79315
+],
+"gnis": 1461600
+},
+{
+"n": "Whiting",
+"town": "Whiting",
+"cty": "Addison",
+"c": [
+43.86395,
+-73.20039
+],
+"gnis": 1460232
+}
+]
+}

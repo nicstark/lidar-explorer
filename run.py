@@ -1140,7 +1140,12 @@ def step_site():
     towns = [{"n": r.TOWNNAMEMC, "c": [round(r.geometry.representative_point().y, 4), round(r.geometry.representative_point().x, 4)],
               "g": [[[round(y, 4), round(x, 4)] for x, y in p.exterior.coords] for p in (r.geometry.geoms if r.geometry.geom_type == "MultiPolygon" else [r.geometry])]}
              for r in Tw.itertuples()]
-    from pathlib import Path; gbp = Path(__file__).with_name("guidebook_facts.json")
+    # neighboring towns (gray labels) and villages and hamlets (places.json: VCGI geographic names, populated places), for the map's own place labels
+    Tn = vec("towns"); rp = Tn.representative_point(); Tn = Tn[~rp.within(cty) & rp.within(cty.buffer(12000))].to_crs(4326)
+    ntowns = [{"n": r.TOWNNAMEMC, "c": [round(r.geometry.representative_point().y, 4), round(r.geometry.representative_point().x, 4)]} for r in Tn.itertuples()]
+    from pathlib import Path; plp = Path(__file__).with_name("places.json")
+    places = [{"n": p["n"], "c": p["c"]} for p in json.load(open(plp, encoding="utf-8"))["places"]] if plp.exists() else []
+    gbp = Path(__file__).with_name("guidebook_facts.json")
     GBF = json.load(open(gbp, encoding="utf-8")) if gbp.exists() else {}
     # bedrock photos (bedrock_photos.json, Wikimedia Commons, open licences): a formation's own photo if one exists, else one of the same rock type
     bpp = Path(__file__).with_name("bedrock_photos.json")
@@ -1153,7 +1158,7 @@ def step_site():
     ref = dict(
         unitinfo=unitinfo, unit_avg=ref_avg, rockph=BP["photos"],
         gauges=[dict(site=r.site, name=r.name, years=int(r.years), **{q: [float(f"{getattr(r, f'{q}_{m:02d}'):.3g}") for m in range(1, 13)] for q in ("p20", "p50", "p80")})
-                for r in gauge_yields().itertuples()] if (C.WORK / "usgs" / "gauges.csv").exists() else [], towns=towns, town_lines=town_lines,
+                for r in gauge_yields().itertuples()] if (C.WORK / "usgs" / "gauges.csv").exists() else [], towns=towns, town_lines=town_lines, ntowns=ntowns, places=places,
         # DEC reaches carry their report links and field notes so the map can show them on click
         sga_gorge=lines(L2[L2.InRockGorge == "Yes"].assign(**{k: L2.get(k) for k in ["BedMaterial", "StreamType", "Comments"] if k not in L2}),
                         ["RchID", "SegID", "ProjectName", "BedMaterial", "StreamType", "Comments", "URLPage1", "ReportList", "CorridorPlanA"]),
