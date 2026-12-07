@@ -91,10 +91,7 @@ aside.detail #card{display:block}aside.detail .filters,aside.detail ol,aside.det
 .note{font-size:12.5px;color:color-mix(in srgb,var(--v-false) 80%,var(--ink));margin-top:6px}
 .vt{font:600 11px var(--mono);padding:2px 7px;border-radius:999px;margin-left:6px;color:#fff;vertical-align:1px}
 .vt.real{background:var(--v-real)}.vt.false{background:var(--v-false)}.vt.unsure{background:var(--v-unsure)}
-/* list dot carries the review like the map does (Nic, 2026-12-07): green edge for real, dashed amber edge for unsure, faded for false, hugging the dot */
-.dot.v-real,.dot.v-unsure{margin:0 8px 0 2px}
-.dot.v-real{box-shadow:0 0 0 2px var(--v-real)}
-.dot.v-unsure{box-shadow:none;outline:2px dashed var(--v-unsure);outline-offset:0}
+/* list dot carries the review like the map does (Nic, 2026-12-07): green ring for real, dashed amber for unsure, 1 px outside the dot's dark edge, faded for false */
 .dot.v-false{opacity:.35;box-shadow:0 0 0 1.5px var(--v-false)}
 .revbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .revbar button{font:600 13px var(--sans);min-height:36px;padding:4px 14px;border-radius:var(--r-md);border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:transform .18s var(--spring),background .18s}
@@ -102,6 +99,7 @@ aside.detail #card{display:block}aside.detail .filters,aside.detail ol,aside.det
 details.how{padding:10px 18px 14px;border-top:1px solid var(--rule);font-size:13.5px}
 summary{cursor:pointer;font-weight:600}
 #map{height:100vh;background:#d8d6cf}
+body.mapview #map{background:#f3f4f5}
 .leaflet-popup{color-scheme:light}
 .leaflet-popup-content{font:14px/1.45 var(--sans);margin:12px 14px;min-width:220px}
 .leaflet-tooltip{font:600 12.5px var(--sans)}
@@ -139,8 +137,10 @@ summary{cursor:pointer;font-weight:600}
 /* place labels (brand kit): towns bold caps navy, neighboring towns gray, villages semibold navy, all with the 60% white halo */
 .lbl.plc span,[data-base] .lbl.plc span{position:absolute;white-space:nowrap;font:600 12.5px/1 "Source Sans 3","Source Sans Pro",var(--sans);color:#172340;
   text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 4px rgba(255,255,255,.6)}
-.lbl.plc.town span{font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.lbl.plc.town span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .lbl.plc.nb span{color:#696d81}
+[data-base=aerial] .lbl.plc span{color:#fff;text-shadow:0 0 3px rgba(13,26,53,.9),0 0 2px rgba(13,26,53,.9),0 1px 2px rgba(13,26,53,.8)}
+[data-base=aerial] .lbl.plc.nb span{color:#d3d7e3}
 [data-base=hill] .lbl span{color:#1d2326;text-shadow:0 0 3px #fff,0 0 2px #fff}
 [data-base=hill] .lbl.stream span{color:#1f5f99}[data-base=hill] .lbl.wma span{color:#24702e}
 /* spotlight lens. Leaflet panes have no size, and a mask on a zero-size box is skipped, so the lens pane gets a big box
@@ -432,13 +432,17 @@ const EA='https://services.arcgisonline.com/arcgis/rest/services/Reference/';
 map.createPane('spot');const SP=map.getPane('spot');SP.style.zIndex=250;SP.style.pointerEvents='none';
 const hillTop=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{pane:'spot',maxZoom:19,maxNativeZoom:19});
 const canSpot=matchMedia('(hover:hover) and (pointer:fine)').matches;
-const MODES=[['spot','Spotlight'],['hill','Lidar'],['aerial','Aerial'],['mixed','Mixed']].filter(m=>canSpot||m[0]!=='spot');
-let base='aerial',base0,spotR=150;try{base0=localStorage.getItem('rutland-falls-base2');spotR=+localStorage.getItem('rutland-falls-spot')||150}catch(e){}
+/* Map (the default, Nic 2026-12-07): the brand kit's light ground with relief under it, so dots and labels read cleanly.
+   Esri world hillshade gives the relief at county scale, the VCGI lidar hillshade takes over from zoom 13. */
+const hsEsri=L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,opacity:.55,zIndex:1,attribution:'Relief: Esri'});
+const hsLidar=L.tileLayer(VC+'IMG_VCGI_LIDARHILLSHD_WM_CACHE_v1/ImageServer/tile/{z}/{y}/{x}',{minZoom:13,maxZoom:19,maxNativeZoom:19,opacity:.42,zIndex:2});
+const MODES=[['map','Map'],['spot','Spotlight'],['hill','Lidar'],['aerial','Aerial'],['mixed','Mixed']].filter(m=>canSpot||m[0]!=='spot');
+let base='map',base0,spotR=150;try{base0=localStorage.getItem('rutland-falls-base3');spotR=+localStorage.getItem('rutland-falls-spot')||150}catch(e){}
 SP.style.setProperty('--r',spotR+'px');
-function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='aerial';base=b;try{localStorage.setItem('rutland-falls-base2',b)}catch(e){}
-  [aerial,hill,hillTop].forEach(l=>map.removeLayer(l));(b==='hill'?hill:aerial).addTo(map);if(b==='spot'||b==='mixed')hillTop.addTo(map);
+function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='map';base=b;try{localStorage.setItem('rutland-falls-base3',b)}catch(e){}
+  [aerial,hill,hillTop,hsEsri,hsLidar].forEach(l=>map.removeLayer(l));if(b==='map'){hsEsri.addTo(map);hsLidar.addTo(map)}else(b==='hill'?hill:aerial).addTo(map);if(b==='spot'||b==='mixed')hillTop.addTo(map);
   SP.classList.toggle('lens',b==='spot');SP.classList.toggle('mix',b==='mixed');
-  document.body.dataset.base=b==='hill'?'hill':'aerial';
+  document.body.dataset.base=b==='hill'||b==='map'?'hill':'aerial';document.body.classList.toggle('mapview',b==='map');
   document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill()}
 const bc=L.control({position:'topright'});bc.onAdd=()=>{const d=L.DomUtil.create('div','basesw');d.innerHTML=MODES.map(([k,n])=>`<button data-b="${k}" aria-pressed="false"${k==='spot'?' title="Lidar lens follows the mouse. [ and ] change its size, V cycles the views."':''}>${n}</button>`).join('');L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.b)});return d};bc.addTo(map);
 const pillEl=L.DomUtil.create('div','modepill',map.getContainer());let pillT;
@@ -469,6 +473,8 @@ const rdTier=a=>a>=30&&a<60?0:a>=1&&a<=3?1:2;
 const rdName=(n,rt,a)=>{n=(n||'').trim();if(a>=30&&a<60&&rt&&rt.trim()){const m=n.match(/^(VT|US|I)\s*(?:ROUTE|RTE|HWY)?\s*([0-9]+[A-Z]?)/);if(m)return (m[1]==='I'?'I-':m[1]+' ')+m[2]}
   if(/RAMP|U TURN|REST AREA/.test(n))return '';return n.toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/\bVt\b/g,'VT').replace(/\bUs\b/g,'US')};
 function rdStyle(t,z,a){const k=z>=16?1.5:z>=14?1.2:z>=12?1:.8;
+  /* county scale: one thin quiet line, the white road with an edge only from zoom 14 */
+  if(z<14)return t===0?[{color:'#9aa0ab',weight:z<12?2:2.6,opacity:.9},{color:'#ffffff',weight:z<12?.8:1.2,opacity:1}]:[{color:'#a9aeb7',weight:1.8,opacity:.8},{color:'#ffffff',weight:.7,opacity:1}];
   return t===0?[{color:'#8a8fa0',weight:6*k,opacity:.95},{color:'#ffffff',weight:4*k,opacity:1}]
     :t===1?[{color:'#8a8fa0',weight:4*k,opacity:.9},{color:'#ffffff',weight:2.4*k,opacity:1}]
     :[{color:'#8a8fa0',weight:2.6*k,opacity:.75},{color:'#ffffff',weight:1.4*k,opacity:.95,dashArray:a===9?null:'5 4'}]}
@@ -571,7 +577,7 @@ map.on('moveend',()=>{const c=map.getCenter();history.replaceState(null,'',`#${+
 STRUCT.on('add',()=>{BOUT.addTo(map);loadBldg()});STRUCT.on('remove',()=>{map.removeLayer(BOUT)});
 const REFL={hydro:L.layerGroup(),structs:STRUCT,towns:L.layerGroup(),parcels:L.layerGroup(),trails:L.layerGroup(),prot:L.layerGroup(),sgaG:L.layerGroup(),sgaC:L.layerGroup(),units:L.layerGroup(),known:L.layerGroup(),names:L.layerGroup()};
 /* layer on/off choices are remembered across reloads (localStorage); first visit uses the defaults */
-const LON_KEY='rutland-falls-layers',LDEF=['structs','parcels','trails','prot','sgaG','sgaC','known'];
+const LON_KEY='rutland-falls-layers2',LDEF=['parcels','prot'];
 let LON;try{LON=JSON.parse(localStorage.getItem(LON_KEY))}catch(e){}if(!LON||typeof LON!=='object')LON={};
 const lyrOn=k=>k in LON?!!LON[k]:LDEF.includes(k);
 const lyrSave=(k,v)=>{LON[k]=v;try{localStorage.setItem(LON_KEY,JSON.stringify(LON))}catch(e){}};
@@ -714,7 +720,7 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   L.polygon(R.county,{renderer:RR,pane:'ctx',fill:false,color:'#fff',weight:2.5,dashArray:'10 6',opacity:.9,interactive:false}).addTo(map);
   if(HASH.length===3)map.setView([HASH[1],HASH[2]],HASH[0]);else map.fitBounds(L.polygon(R.county).getBounds());
   /* public land: one merged shape drawn (single fill, one outer edge), the named shapes on top invisible, only for the hover name */
-  if(R.prot_all)L.polygon(R.prot_all,{renderer:RR,pane:'ctx',color:'#5fd068',weight:1,opacity:.45,fillColor:'#5fd068',fillOpacity:.22,interactive:false}).addTo(REFL.prot);
+  if(R.prot_all)L.polygon(R.prot_all,{renderer:RR,pane:'ctx',stroke:false,fillColor:'#8cc56a',fillOpacity:.3,interactive:false}).addTo(REFL.prot);
   for(const p of R.prot)L.polygon(p.g,{renderer:RR,pane:'ctx',stroke:false,fillOpacity:0,fill:true,...(R.prot_all?{}:{stroke:true,color:'#5fd068',weight:1,opacity:.3,fillColor:'#5fd068',fillOpacity:.22})}).bindTooltip(esc(p.NAME),{sticky:true}).addTo(REFL.prot);
   const TRL=[],TRC=[];
   for(const t of (R.trails||[]))for(const g of t.g){
@@ -728,16 +734,14 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   for(const x of R.sga_gorge)for(const g of x.g)L.polyline(g,{renderer:DR,pane:'dec',color:'#ff3d7f',weight:7,opacity:.7}).bindTooltip(`DEC field-walked: in rock gorge<br>${esc(x.RchID)} ${esc(x.SegID)}<br><i>click for details</i>`,{sticky:true}).bindPopup(()=>decPopup(x,2),{maxWidth:320}).addTo(REFL.sgaG);
   UI=R.unitinfo||{};UAVG=R.unit_avg;GBK=R.known||[];RPH=R.rockph||{};GAUGES=R.gauges||[];if(D.length)draw();
   drawLocator(R);TOWNS=R.towns||[];
-  /* Rutland County highlighted (Nic, 2026-12-07): everything outside dimmed with brand navy, the county edge drawn in navy
-     over a soft white line. Above roads, labels, parcels and streams so they dim outside too, below gorge reaches and candidates. */
+  /* Rutland County highlighted (Nic, 2026-12-07): everything outside washed out with the kit's light ground, the county edge a thin navy line. Above roads, labels, parcels and streams so they dim outside too, below gorge reaches and candidates. */
   if(R.county){map.createPane('cmask');map.getPane('cmask').style.zIndex=430;map.getPane('cmask').style.pointerEvents='none';const MR=L.svg({pane:'cmask',padding:1});
     const CR0=rings(R.county);
-    L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...CR0],{renderer:MR,stroke:false,fillColor:'#172340',fillOpacity:.5,interactive:false}).addTo(map);
-    L.polygon(CR0,{renderer:MR,fill:false,color:'#ffffff',weight:5,opacity:.55,interactive:false}).addTo(map);
-    L.polygon(CR0,{renderer:MR,fill:false,color:'#172340',weight:2,opacity:1,interactive:false}).addTo(map)}
+    L.polygon([[[-89,-179],[-89,179],[89,179],[89,-179]],...CR0],{renderer:MR,stroke:false,fillColor:'#f3f4f5',fillOpacity:.72,interactive:false}).addTo(map);
+        L.polygon(CR0,{renderer:MR,fill:false,color:'#172340',weight:1.6,opacity:.9,interactive:false}).addTo(map)}
   /* place names drawn here instead of the Esri places tiles: towns at zoom 13 and out, villages and hamlets from 12
      (skipping one that repeats a town name while that town's label shows) */
-  map.createPane('placelbl');map.getPane('placelbl').style.zIndex=426;map.getPane('placelbl').style.pointerEvents='none';
+  map.createPane('placelbl');map.getPane('placelbl').style.zIndex=432;map.getPane('placelbl').style.pointerEvents='none';
   const PL=L.layerGroup().addTo(map),TWN=new Set([...(R.towns||[]),...(R.ntowns||[])].map(t=>t.n.toLowerCase()));
   /* county towns first, then neighbors, then villages; a label that would overlap one already placed is skipped */
   const plz=()=>{const z=map.getZoom(),box=[];PL.clearLayers();
@@ -754,7 +758,6 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
     L.polygon(u.g,{renderer:RR,pane:'ctx',color:'#333',weight:.6,fillColor:rateCol(u.rate),fillOpacity:.45})
       .bindTooltip(`<b>${esc(u.CODE)}${I.name?': '+esc(I.name):''}</b><br><span style="font-weight:400">Click to learn about it</span>`,{sticky:true})
       .on('click',e=>{L.DomEvent.stop(e);L.popup({maxWidth:340,maxHeight:380}).setLatLng(e.latlng).setContent(unitPopup(u.CODE,u.rate)).openOn(map)}).addTo(REFL.units)}
-  for(const k of R.known)L.marker([k.lat,k.lon],{icon:L.divIcon({className:'kf',html:'★',iconSize:[22,22]}),zIndexOffset:1000}).bindPopup(`<div class="pp"><h3>${esc(k.name)}</h3><div style="font-size:13px">New England Waterfalls guidebook entry${k.f&&k.f.height?`: ${esc(k.f.height.toLowerCase())}`:''}. Location is approximate: ${esc(k.how)}.</div><a href="${esc(k.url)}" target="_blank" rel="noopener">Guidebook page</a></div>`).addTo(REFL.known);
   for(const n of R.names)L.circleMarker([n.lat,n.lon],{renderer:RR,pane:'ctx',radius:5,color:'#fff',weight:1.5,fillColor:'#7b3fa0',fillOpacity:1}).bindTooltip(`${esc(n.n)} (${esc(n.t)}, GNIS)`).addTo(REFL.names);
 }).catch(()=>{});
 /* ---- layer panel: collapsed to one button so it doesn't cover the map; open state remembered ---- */
@@ -763,7 +766,6 @@ const LYR=[['hydro','<span style="color:#3fa9f5">≈</span> Streams and water (V
   ['parcels','<span style="color:#ff4fd8">▢</span> Parcel lines','zoom 15+; click one for the grand list record',1],
   ['prot','<span style="color:#2e9a3a">■</span> Public land with access','',1],
   ['trails','<span style="color:#e0a640">━</span> Trails (VCGI)','',1],
-  ['known','<span style="color:#e0a800">★</span> Guidebook falls','approximate locations',1],
   ['sgaG','<span style="color:#ff3d7f">━</span> DEC: field-walked rock gorge','',1],
   ['sgaC','<span style="color:#ffb000">━</span> DEC: reach with ledge or falls','',1],
   ['towns','<span style="color:#1d1d1d">┄</span> Town boundaries','',0],
@@ -777,7 +779,7 @@ const lc=L.control({position:'topright'});lc.onAdd=()=>{const d=L.DomUtil.create
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener('change',e=>{const k=e.target.dataset.k;e.target.checked?REFL[k].addTo(map):map.removeLayer(REFL[k]);lyrSave(k,e.target.checked);if(k==='parcels'){loadParcels();labelParcels()}if(k==='hydro')loadHydro();cnt()});
   setTimeout(cnt);return d};lc.addTo(map);
-setBase(base0||'spot');
+setBase(base0||'map');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const KIND={'slot canyon':['Slot canyon','var(--k-slot)','#c25a48'],'gorge':['Gorge','var(--k-gorge)','#d9a03a'],'ravine':['Ravine','var(--k-ravine)','#9bb04c'],'falls':['Falls','var(--k-falls)','#5aa2e6'],'cascade reach':['Cascade reach','var(--k-casc)','#3fbcae']};
@@ -876,7 +878,7 @@ function guideBlock(d){
   const row=(l,v)=>v?`<tr><td>${l}</td><td>${esc(v)}</td></tr>`:'';
   const dots=r=>r==null?'':`<span class="gbr" title="Guidebook rating ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${r>=i?'on':r>=i-.5?'half':''}"></i>`).join('')}<em>${r} of 5</em></span>`;
   const urls=[...new Set(E.map(k=>k.url))];
-  return `<div class="gb"><b>★ New England Waterfalls guidebook</b>${E.map(k=>{const f=k.f||{};
+  return `<div class="gb"><b>New England Waterfalls guidebook</b>${E.map(k=>{const f=k.f||{};
     return `<div class="gbe"><div class="gbh"><span>${esc(k.name)}</span>${dots(f.rating)}</div>
       ${gallery(f.photos||[],k.name)}
       ${k.f?`<table>${row('Height',f.height)}${row('Getting there',f.walk)}${row('Land and swimming',f.access)}${row("Guide's season",f.season)}${row('Notes',f.note)}</table>`:''}</div>`}).join('')}
@@ -963,13 +965,13 @@ function card(d){
   <div class="coord">${d.lat.toFixed(5)}, ${d.lon.toFixed(5)} · <a href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lon}" target="_blank" rel="noopener">open in Google Maps</a></div></div>
   ${reviewUI(d)}</div>`;
 }
-/* name for headers and the list: GNIS, then guidebook, then the type; ★ guidebook entry, ● GNIS name nearby */
+/* name for headers and the list: GNIS, then guidebook, then the type; ● GNIS name nearby (guidebook entries get a gold ring on the dot) */
 /* titles lead with a proper name (GNIS, guidebook), else the stream; the type sits in the line below and the colour dot */
 const properOf=d=>d.gnis||d.known||'';
 const titleOf=d=>{const t=properOf(d)||d.stream||'Unnamed stream';return t[0].toUpperCase()+t.slice(1)};
 const subOf=(d,id)=>[KIND[d.kind][0],properOf(d)&&d.stream,d.town,id&&d.id!=null&&'ID '+d.id].filter(Boolean).map(esc).join(' · ');
 const nameOf=d=>d.gnis||d.known||KIND[d.kind][0];  /* GNIS first: 'Sutherland Falls' over the guidebook's 'Proctor Falls' */
-const marksOf=d=>(d.known?' <span class="nmk" style="color:#e0a800" title="New England Waterfalls guidebook: '+esc(d.known)+'">★</span>':'')+(d.gnis?' <span class="nmk" style="color:#7b3fa0" title="GNIS name: '+esc(d.gnis)+'">●</span>':'');
+const marksOf=d=>(d.gnis?' <span class="nmk" style="color:#7b3fa0" title="GNIS name: '+esc(d.gnis)+'">●</span>':'');
 /* ---- why it ranks here: score factors on a spider chart (mirrors step_score in run.py) ---- */
 const isFallsFam=d=>['falls','cascade reach'].includes(d.kind)||['falls','cascade reach'].includes(d.was_kind);
 const WEXP=0.25;  /* config.FALLS_WATER_EXP, kept in step by run.py site */
@@ -1237,11 +1239,10 @@ const VCOL={real:'#3f9a5c',unsure:'#d9a21b',false:'#c4493d'};
 /* every kind is a circle again (Nic, 2026-12-07); set this back to falls and cascades to bring the droplets back */
 const isDrop=d=>false;
 const radOf=d=>(isDrop(d)?4:4.5)+(isDrop(d)?7:8.5)*Math.sqrt(d.score/MAXS);
-/* the review shows on the dot's own outline (Nic, 2026-12-07): solid green for real, dashed amber for unsure, faded red for false */
-const markStyle=d=>{const v=(REV[idOf(d)]||{}).v;return v==='false'?{color:VCOL.false,weight:1.2,opacity:.7,fillOpacity:.3,dashArray:null}
-  :v==='real'?{color:VCOL.real,weight:3,opacity:1,fillOpacity:.92,dashArray:null}
-  :v==='unsure'?{color:VCOL.unsure,weight:2.6,opacity:1,fillOpacity:.92,dashArray:'3 2.5'}
-  :{color:'#121516',weight:1.2,opacity:.85,fillOpacity:.92,dashArray:null}};
+/* county scale (zoom under 13): every dot brand navy with a white edge, size alone shows the score; type colors from 13 */
+const ZC=13,farOut=()=>map.getZoom()<ZC;
+const markStyle=d=>{const v=(REV[idOf(d)]||{}).v,fc=farOut()?'#172340':KIND[d.kind][2];
+  return v==='false'?{color:VCOL.false,weight:1.2,opacity:.7,fillOpacity:.3,fillColor:fc}:farOut()?{color:'#ffffff',weight:1.2,opacity:.95,fillOpacity:.9,fillColor:fc}:{color:'#121516',weight:1.2,opacity:.85,fillOpacity:.92,fillColor:fc}};
 function mark(d){
   if(marks[d.rank])return marks[d.rank];
   const c=KIND[d.kind][2],r=radOf(d);
@@ -1251,11 +1252,17 @@ function mark(d){
   if(d.pts)reach[d.rank]=L.polyline(d.pts,{renderer:RCR,pane:'reach',color:c,weight:4,opacity:.85,lineCap:'round',lineJoin:'round',interactive:false,dashArray:null});
   return marks[d.rank]=m;
 }
-/* reviews restyle the marks themselves (see markStyle) */
+/* rings 1 px outside the dot's black edge (Nic, 2026-12-07): green for real, dashed amber for unsure, then gold for a guidebook entry; false fades the mark itself */
+/* outer radius of a mark with its rings, so the selection ring always sits outside them */
+const ringOut=d=>{const v=(REV[idOf(d)]||{}).v;let r=radOf(d)+.6;if(v==='real')r+=3.4;else if(v==='unsure')r+=3;if(d.known)r+=3.2;return r};
 function verdicts(){if(!lgV)return;lgV.clearLayers();
-  for(const d of LV){const m=marks[d.rank];if(m)m.setStyle(markStyle(d))}}
+  for(const d of LV){const v=(REV[idOf(d)]||{}).v,m=marks[d.rank];if(m)m.setStyle(markStyle(d));
+    if(!m||!lg.hasLayer(m)||farOut())continue;
+    /* rings outward from the black edge (1.2 wide on the radius), 1 px apart: the review first, then gold for a guidebook entry */
+    const R0=[];if(v==='real'||v==='unsure')R0.push({c:VCOL[v],w:v==='real'?2.4:2,da:v==='unsure'?'3 2.5':null});if(d.known)R0.push({c:'#e0a800',w:2.2,da:null});
+    let r=radOf(d)+.6;for(const q of R0){r+=1+q.w/2;lgV.addLayer(L.circleMarker([d.lat,d.lon],{renderer:RCR,pane:'reach',radius:r,color:q.c,weight:q.w,dashArray:q.da,fill:false,interactive:false}));r+=q.w/2}}}
 /* calmer county view: the top 150 at zoom 10 and out, more as you zoom in, all from 13. The selection always shows. */
-const tierLim=()=>{const z=map.getZoom();return z<10.75?150:z<11.75?300:z<12.75?600:Infinity};
+const tierLim=()=>{const z=map.getZoom();return z<10.75?100:z<11.75?200:z<12.75?400:Infinity};
 /* gorge reaches as lines from zoom 12 (at county scale they are shorter than the dot) */
 /* close in, the line goes thin and dashed so the channel in the lidar or aerial stays visible under it (Nic) */
 function reachZoom(){if(!lgR)return;const z=map.getZoom();if(z<12){map.removeLayer(lgR);return}lgR.addTo(map);
@@ -1267,7 +1274,7 @@ function tierMarks(force){const lim=tierLim();if(!force&&lim===tierN&&lg.getLaye
   lg.clearLayers();lgR.clearLayers();
   for(let i=LV.length-1;i>=0;i--){const d=LV[i];if(i>=lim&&d.rank!==state.sel)continue;lg.addLayer(mark(d));if(reach[d.rank])lgR.addLayer(reach[d.rank])}
   if(state.sel&&marks[state.sel])hiliteMark(state.sel);reachZoom();verdicts()}
-map.on('zoomend',()=>{if(lg)tierMarks()});
+map.on('zoomend',()=>{if(lg){tierMarks();verdicts()}});
 function draw(){
   if(!lg){lg=L.layerGroup().addTo(map);lgR=L.layerGroup();lgV=L.layerGroup().addTo(map)}
   lg.clearLayers();lgR.clearLayers();
@@ -1276,7 +1283,15 @@ function draw(){
 }
 /* ---- list: rows built in pages of 150 as you scroll ---- */
 const PAGE=150;let shown=0;
-const rowHTML=d=>`<li><button data-r="${d.rank}" class="${state.sel===d.rank?'on':''}"><span class="rk">#${d.rank}</span><span><span class="nm"><span class="dot${(REV[idOf(d)]||{}).v?' v-'+REV[idOf(d)].v:''}" style="background:${KIND[d.kind][1]}"></span>${esc(titleOf(d))}${marksOf(d)}</span><span class="mt">${subOf(d)}${d.flag?` · <span class="flag">${esc(d.flag)}</span>`:''}</span></span><span class="ht">${ft(d.height_m)} ft</span></button></li>`;
+/* list dot mirrors the map rings: 1 px out from a dark edge, the review (green, or dashed amber), then gold for a guidebook entry */
+function dotHTML(d){const v=(REV[idOf(d)]||{}).v;if(v==='false')return `<span class="dot v-false" style="background:${KIND[d.kind][1]}"></span>`;
+  if(v!=='real'&&v!=='unsure'&&!d.known)return `<span class="dot" style="background:${KIND[d.kind][1]}"></span>`;
+  const sh=['0 0 0 1px #121516'];let e=1,ol='';
+  if(v==='real'){sh.push(`0 0 0 ${e+1}px var(--panel)`,`0 0 0 ${e+3}px var(--v-real)`);e+=3}
+  if(v==='unsure'){sh.push(`0 0 0 ${e+3}px var(--panel)`);ol=`outline:2px dashed var(--v-unsure);outline-offset:${e}px;`;e+=3}
+  if(d.known){sh.push(`0 0 0 ${e+1}px var(--panel)`,`0 0 0 ${e+3}px #e0a800`);e+=3}
+  return `<span class="dot" title="${d.known?'In the New England Waterfalls guidebook: '+esc(d.known):''}" style="background:${KIND[d.kind][1]};box-shadow:${sh.join(',')};${ol}margin:0 ${6+e}px 0 ${e}px"></span>`}
+const rowHTML=d=>`<li><button data-r="${d.rank}" class="${state.sel===d.rank?'on':''}"><span class="rk">#${d.rank}</span><span><span class="nm">${dotHTML(d)}${esc(titleOf(d))}${marksOf(d)}</span><span class="mt">${subOf(d)}${d.flag?` · <span class="flag">${esc(d.flag)}</span>`:''}</span></span><span class="ht">${ft(d.height_m)} ft</span></button></li>`;
 function renderList(){const ol=$('list'),st=ol.scrollTop,n=Math.max(PAGE,shown);ol.innerHTML='';shown=0;more(n);ol.scrollTop=st}
 function more(n=PAGE){if(shown>=LV.length)return;$('list').insertAdjacentHTML('beforeend',LV.slice(shown,shown+n).map(rowHTML).join(''));shown=Math.min(LV.length,shown+n)}
 function refreshList(){LV=D.filter(d=>visible(d));updateCounts(LV);renderList()}
@@ -1295,7 +1310,7 @@ let selRing=null;
 function hiliteMark(r){
   prevSel=r;const m=marks[r],d=BYR[r];if(selRing){map.removeLayer(selRing);selRing=null}
   if(m&&d&&!lg.hasLayer(m)){lg.addLayer(m)}
-  if(m&&d){m.bringToFront();selRing=L.circleMarker([d.lat,d.lon],{renderer:LBR,pane:'lbl',radius:radOf(d)+(isDrop(d)?7:6),color:'#e2632b',weight:3,fill:false,interactive:false,className:'selring'}).addTo(map)}
+  if(m&&d){m.bringToFront();selRing=L.circleMarker([d.lat,d.lon],{renderer:LBR,pane:'lbl',radius:ringOut(d)+3.5,color:'#e2632b',weight:3,fill:false,interactive:false,className:'selring'}).addTo(map)}
 }
 /* 'show' on the tight-notch row: a ring at the tightest measured section */
 let notchMk=null;const notchOff=()=>{if(notchMk)map.removeLayer(notchMk);notchMk=null};
