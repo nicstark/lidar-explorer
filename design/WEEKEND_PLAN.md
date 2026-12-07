@@ -32,7 +32,7 @@ Chosen settings (Nic, 2026-12-03): **Manrope** body, **light mode** default (dar
 
 - Comment pass: all 19 notes from the comment copy. Switches for filters, water slider, search as a map button, help overlay (? key) for definitions and shortcuts, twirldowns for extra detail, photo galleries. Markers are circles again.
 - Repo and live map: github.com/nicstark/lidar-explorer, map at nicstark.github.io/lidar-explorer.
-- 10 Flow: animated lines above the month bars. More water gives thicker and more lines; speed follows that month against the stream's own yearly average. Click or drag the bars (or arrow keys) to pick a month. Stops under reduced motion.
+- 10 Flow: built, then removed at Nic's request (unclear to read). The plain month bars stay. Code is in commit 378ce07 if it comes back.
 - HUD (desktop, 1280 px and wider): picking a candidate docks the 3D view and the lidar profiles over the right of the map. The model turns slowly until you drag it; a cursor sweeps once down the stream profile, and the cross-section, the map dot and an orange line on the 3D model follow it. Hovering the profile drives the same marker. × or Esc closes it.
 
 ## Tasks, in order

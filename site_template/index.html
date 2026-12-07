@@ -352,19 +352,6 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
 .gnav button{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-size:17px;line-height:1}.gnav button:hover{background:rgba(255,255,255,.18)}.gnav span{padding:0 3px}
 .unit .rph{margin-top:6px}
 
-/* flow indicator (feature 10): moving water lines over the month bars */
-.fviz{margin-top:8px}
-.fviz svg{display:block;width:100%;height:56px}
-.fviz .fch{fill:color-mix(in srgb,var(--water) 9%,var(--tile))}
-.fviz path{fill:none;stroke:var(--water);stroke-linecap:round;animation:flowl linear infinite}
-@keyframes flowl{to{stroke-dashoffset:var(--per)}}
-@media (prefers-reduced-motion:reduce){.fviz path{animation:none}}
-.fro{font-size:12.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}.fro b{color:var(--ink);font-weight:600;margin-right:4px}.fro span{color:color-mix(in srgb,var(--water) 75%,var(--ink))}
-.fmon{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.flow .months{cursor:pointer;touch-action:none;border-radius:var(--r-sm)}
-.fmon:focus-visible~.months{outline:2px solid var(--accent);outline-offset:3px}
-.flow .months span.on i{opacity:1;background:color-mix(in srgb,var(--water) 85%,var(--ink))}
-.flow .mlab span.on{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -843,45 +830,17 @@ function xref(d){
   return `<details class="tw xr"><summary>Geology and DEC data</summary><dl class="kv">${r.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>${d.sga_note?`<div class="sgan">DEC field note: “${esc(d.sga_note)}${d.sga_note.length>=220?'…':''}”</div>`:''}</details>`;
 }
 /* monthly flow estimate: bars = typical (median) day, whiskers = dry-year to wet-year (20th to 80th percentile) */
-const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),MNL='January February March April May June July August September October November December'.split(' ');
-const fcfs=v=>v>=10?Math.round(v):v>=1?v.toFixed(1):v.toFixed(2);
-const flowEst=(d,q)=>{const mi2=d.area_km2/2.59;return [...Array(12)].map((_,i)=>mi2*d.qg.reduce((s,g,j)=>s+d.qw[j]*GAUGES[g][q][i],0))};
 function flowBlock(d){
   if(!d.qg||!GAUGES.length||!d.area_km2)return '';
-  const m=flowEst(d,'p50'),lo=flowEst(d,'p20'),hi=flowEst(d,'p80'),gn=d.qg.map(g=>GAUGES[g].name).join('; ');
-  const top=1.15*Math.max(...m)||1,f=fcfs,MO='JFMAMJJASOND',cur=new Date().getMonth();
-  /* month bars (style sheet): bar = typical day, thin line = dry year to wet year; no best months, the reader judges. The bars are also the month picker. */
-  const bars=m.map((v,i)=>`<span class="${i===cur?'on':''}"><s style="bottom:${Math.min(lo[i],top)/top*100}%;height:${Math.max(0,(Math.min(hi[i],top)-lo[i])/top*100)}%"></s><i style="height:${Math.max(3,v/top*100)}%;animation-delay:${150+i*35}ms"></i></span>`).join('');
+  const mi2=d.area_km2/2.59,est=q=>[...Array(12)].map((_,i)=>mi2*d.qg.reduce((s,g,j)=>s+d.qw[j]*GAUGES[g][q][i],0));
+  const m=est('p50'),lo=est('p20'),hi=est('p80'),gn=d.qg.map(g=>GAUGES[g].name).join('; ');
+  const top=1.15*Math.max(...m)||1,f=v=>v>=10?Math.round(v):v>=1?v.toFixed(1):v.toFixed(2),MO='JFMAMJJASOND',MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  /* month bars (style sheet): bar = typical day, thin line = dry year to wet year; no best months, the reader judges */
+  const bars=m.map((v,i)=>`<span title="${MN[i]}: typical ${f(v)} cfs, dry year ${f(lo[i])}, wet year ${f(hi[i])}"><s style="bottom:${Math.min(lo[i],top)/top*100}%;height:${Math.max(0,(Math.min(hi[i],top)-lo[i])/top*100)}%"></s><i style="height:${Math.max(3,v/top*100)}%;animation-delay:${150+i*35}ms"></i></span>`).join('');
   const ap=m[3],au=m[7],ls=v=>Math.round(v*28.3);
-  return `<div class="flow" data-q="${m.map(v=>+v.toPrecision(3)).join(',')}" data-lo="${lo.map(v=>+v.toPrecision(3)).join(',')}"><b>Flow by month (estimate)</b>
-    <div class="fviz"><svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="fro" aria-live="polite"></div></div>
-    <input type="range" class="fmon" min="0" max="11" step="1" value="${cur}" aria-label="Month">
-    <div class="months">${bars}</div><div class="mlab">${[...MO].map((c,i)=>`<span class="${i===cur?'on':''}">${c}</span>`).join('')}</div>
-    <details class="tw"><summary>Flow info</summary><div class="pl">Typical April ${f(ap)} cfs (${ls(ap)} L/s), August ${f(au)} cfs (${ls(au)} L/s), dry-year August ${f(lo[7])} cfs. Bars are a typical day; lines run from a dry year to a wet year (cut off at the top in spring). The moving lines above them get thicker and more numerous with more water, and run faster in months when this stream is above its own yearly average, slower when below. From the ${num(d.area_km2,2)} km² drainage and the flow per square mile at the nearest USGS gauges (${esc(gn)}). Rain and snowmelt swing it far above this for a day or two.</div></details></div>`;
+  return `<div class="flow"><b>Flow by month (estimate)</b><div class="months" role="img" aria-label="Estimated flow by month, highest typical ${f(Math.max(...m))} cfs">${bars}</div><div class="mlab">${[...MO].map(c=>`<span>${c}</span>`).join('')}</div>
+    <details class="tw"><summary>Flow info</summary><div class="pl">Typical April ${f(ap)} cfs (${ls(ap)} L/s), August ${f(au)} cfs (${ls(au)} L/s), dry-year August ${f(lo[7])} cfs. Bars are a typical day; lines run from a dry year to a wet year (cut off at the top in spring). From the ${num(d.area_km2,2)} km² drainage and the flow per square mile at the nearest USGS gauges (${esc(gn)}). Rain and snowmelt swing it far above this for a day or two.</div></details></div>`;
 }
-/* animated flow lines for the chosen month: more and thicker lines for more water (log scale, 0.1 to 1000 cfs),
-   faster when the month runs above this stream's own yearly average, slower below; still lines under reduced motion */
-function flowViz(el){
-  const v=+el.querySelector('.fmon').value,q=el.dataset.q.split(',').map(Number),lo=el.dataset.lo.split(',').map(Number),c=q[v],r=c/(q.reduce((a,b)=>a+b,0)/12||1);
-  const t=Math.max(0,Math.min(1,(Math.log10(Math.max(c,.01))+1)/4)),n=2+Math.round(5*t),band=12+40*t,y0=28-band/2,sw=1.1+2.3*t;
-  const dur=Math.max(.45,Math.min(7,2.2/Math.sqrt(Math.max(r,.02))));
-  let g=`<rect x="0" y="${(y0-3).toFixed(1)}" width="300" height="${(band+6).toFixed(1)}" rx="${((band+6)/2).toFixed(1)}" class="fch"/>`;
-  for(let k=0;k<n;k++){const y=y0+band*(k+.5)/n,amp=1+1.6*t,ph=k*37;
-    let dd=`M-30 ${y.toFixed(1)}`;for(let x=-30;x<330;x+=30){const yy=y+((((x+ph)/30)|0)%2?amp:-amp);dd+=` Q${x+15} ${yy.toFixed(1)} ${x+30} ${y.toFixed(1)}`}
-    const da=10+(k*7)%13,gp=7+(k*5)%9,per=da+gp,dk=dur*(.85+((k*13)%7)/20);
-    g+=`<path d="${dd}" style="stroke-width:${sw.toFixed(2)};stroke-dasharray:${da} ${gp};--per:${-per}px;animation-duration:${(dk*per/24).toFixed(2)}s;animation-delay:${(-k*.37).toFixed(2)}s;opacity:${(.55+.45*((k%3)/2)).toFixed(2)}"/>`}
-  el.querySelector('.fviz svg').innerHTML=g;
-  el.querySelectorAll('.months span,.mlab span').forEach((s,i)=>s.classList.toggle('on',i%12===v));
-  const rt=r>=10?Math.round(r):r>=.95?r.toFixed(1):r.toFixed(2);
-  el.querySelector('.fro').innerHTML=`<b>${MNL[v]}</b> ${fcfs(c)} cfs typical, ${fcfs(lo[v])} in a dry year · <span>${Math.abs(r-1)<.1?'about its yearly average':`${rt}× its yearly average`}</span>`;
-}
-function initFlow(root){const el=root.querySelector('.flow');if(el)flowViz(el)}
-document.addEventListener('input',e=>{if(e.target.classList.contains('fmon'))flowViz(e.target.closest('.flow'))});
-/* the month bars act as the slider: press or drag across them */
-document.addEventListener('pointerdown',e=>{const mo=e.target.closest('.flow .months');if(!mo)return;const el=mo.closest('.flow'),inp=el.querySelector('.fmon');
-  const pick=ev=>{const b=mo.getBoundingClientRect(),i=Math.max(0,Math.min(11,Math.floor((ev.clientX-b.left)/b.width*12)));if(+inp.value!==i){inp.value=i;flowViz(el)}};
-  pick(e);inp.focus({preventScroll:true});const mv=ev=>pick(ev),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 function owners(d){
   const o=OWN[d.rank];if(!o||!o.length)return '';
   return `<div class="own"><b>Parcel owner${o.length>1?'s (largest overlap first)':''}</b>${o.map(x=>`<div>${esc(x.o)}<span>${x.ac!=null?x.ac+' ac':''}${x.span?' · '+esc(x.span):''}</span></div>`).join('')}</div>`;
@@ -1285,7 +1244,7 @@ function select(r,fly=true){notchOff();tlOff();
   state.sel=r;hiliteMark(r);
   const i=LV.indexOf(d);
   $('card').innerHTML=`<div class="cardnav"><button id="back">← List</button><span class="sp"></span><span class="pos">${i>=0?`${i+1} of ${LV.length}`:'hidden by filters'}</span><button id="prev" aria-label="Previous" ${i>0?'':'disabled'}>↑</button><button id="next" aria-label="Next" ${i>=0&&i<LV.length-1?'':'disabled'}>↓</button><button id="zoomto">Zoom to</button><button id="v3dbtn" title="Lidar terrain in 3D">3D</button><h3 class="ctitle">#${d.rank} ${esc(titleOf(d))}${marksOf(d)}<span> · ${subOf(d,1)}</span></h3></div>${card(d)}`;
-  $('card').scrollTop=0;$('side').classList.add('detail');hudShow(d);loadProfiles(d);showTraced(d);countUp($('card'));initFlow($('card'));
+  $('card').scrollTop=0;$('side').classList.add('detail');hudShow(d);loadProfiles(d);showTraced(d);countUp($('card'));
   if(innerWidth<=760&&$('side').classList.contains('min'))sheet('mid');
   if(fly)zoomTo(d);
 }
