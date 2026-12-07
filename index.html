@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: field notebook for a geologist's review pass, calm and exact
    IDEA: a USGS quad sheet with a slate-gray ledger beside it
@@ -105,7 +105,7 @@ body.mapview #map{background:#f3f4f5}
 .leaflet-tooltip{font:600 12.5px var(--sans)}
 .locmap{width:127px;background:var(--chrome-bg);border-radius:var(--chrome-r);box-shadow:var(--chrome-sh);border:2px solid #fff;cursor:pointer;overflow:hidden}
 .locmap .lmap{height:147px}body.popup-on .locmap{visibility:hidden}
-.ltown{font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#1d2326;text-align:center;padding:5px 3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #e4e4e0}
+.ltown{font:700 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-align:center;padding:5px 3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--rule)}  /* theme colors, so it shows in dark mode */
 .locmap .leaflet-container,.locmap.leaflet-container{background:#ece9e1}
 .twlbl{background:none;border:0}.twlbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 @media (max-height:560px){.locmap .lmap{height:100px}}
@@ -130,16 +130,17 @@ body.mapview #map{background:#f3f4f5}
 .lbl.wma span{color:#b9f5be;font-size:13px}
 .lbl.town span{font-size:15px;letter-spacing:.12em;color:#fff;opacity:.9}
 .lbl.place span{font-size:14px;font-weight:700}
-/* road labels (RRPC brand kit, Maps: Labels): Source Sans 3, charcoal on the line, white halo at 60% */
-.lbl.rdl span,[data-base] .lbl.rdl span{position:absolute;white-space:nowrap;font:600 12px/1 "Source Sans 3","Source Sans Pro",var(--sans);letter-spacing:.02em;color:#3a3c4a;
+/* map labels in the page's own type (Nic, 2026-12-07): Manrope for towns, villages and roads, Source Serif 4 italic for water;
+   colors and the 60% white halo still from the RRPC kit (Maps: Labels). Roads: medium, charcoal, a step smaller */
+.lbl.rdl span,[data-base] .lbl.rdl span{position:absolute;white-space:nowrap;font:500 11.5px/1 var(--sans);letter-spacing:.01em;color:#3a3c4a;
   text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 3px rgba(255,255,255,.6)}
 .lbl.rdl.hw span{font-weight:700}
-/* place labels (brand kit): towns bold caps navy, neighboring towns gray, villages semibold navy, all with the 60% white halo */
-.lbl.plc span,[data-base] .lbl.plc span{position:absolute;white-space:nowrap;font:600 12.5px/1 "Source Sans 3","Source Sans Pro",var(--sans);color:#172340;
+/* place labels: towns bold wide caps navy, villages semibold navy */
+.lbl.plc span,[data-base] .lbl.plc span{position:absolute;white-space:nowrap;font:600 12px/1 var(--sans);color:#172340;
   text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 4px rgba(255,255,255,.6)}
-.lbl.plc.town span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
-.lbl.plc.wat span,[data-base] .lbl.plc.wat span{color:#2e4a66;font-style:italic;font-weight:600;font-size:12px;letter-spacing:.03em}
-[data-base=aerial] .lbl.plc.wat span{color:#d9efff;text-shadow:0 0 3px rgba(8,22,40,.95),0 0 2px rgba(8,22,40,.95),0 1px 3px rgba(8,22,40,.85)}  /* light on the aerial */.lbl.plc.wat.lk span{font-size:12.5px}
+.lbl.plc.town span{font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.lbl.plc.wat span,[data-base] .lbl.plc.wat span{font-family:var(--serif);color:#2e4a66;font-style:italic;font-weight:500;font-size:13px;letter-spacing:.01em}
+[data-base=aerial] .lbl.plc.wat span{color:#d9efff;text-shadow:0 0 3px rgba(8,22,40,.95),0 0 2px rgba(8,22,40,.95),0 1px 3px rgba(8,22,40,.85)}  /* light on the aerial */.lbl.plc.wat.lk span{font-size:13.5px}
 [data-base=aerial] .lbl.plc span{color:#fff;text-shadow:0 0 3px rgba(13,26,53,.9),0 0 2px rgba(13,26,53,.9),0 1px 2px rgba(13,26,53,.8)}
 [data-base=aerial] .lbl.plc.nb span{color:#d3d7e3}
 [data-base=hill] .lbl span{color:#1d2326;text-shadow:0 0 3px #fff,0 0 2px #fff}
