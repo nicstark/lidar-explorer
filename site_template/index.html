@@ -1275,7 +1275,7 @@ function mark(d){
   const c=KIND[d.kind][2],r=radOf(d);
   const m=new (isDrop(d)?Drop:L.CircleMarker)([d.lat,d.lon],Object.assign({renderer:CR,pane:'cand',radius:r,fillColor:c,className:'mk'},markStyle(d)));
   m.bindTooltip(()=>`#${d.rank} ${esc(titleOf(d))} · ${esc(KIND[d.kind][0].toLowerCase())} · ${ft(d.height_m)} ft${d.town?' · '+esc(d.town):''}`,{direction:'top',offset:[0,isDrop(d)?-1.9*r:-r]});
-  m.on('click',e=>{L.DomEvent.stop(e);select(d.rank,false)});
+  m.on('click',e=>{L.DomEvent.stop(e);select(d.rank)});  /* clicking a dot zooms to it too (Nic, 2026-12-07) */
   if(d.pts)reach[d.rank]=L.polyline(d.pts,{renderer:RCR,pane:'reach',color:c,weight:4,opacity:.85,lineCap:'round',lineJoin:'round',interactive:false,dashArray:null});
   return marks[d.rank]=m;
 }
