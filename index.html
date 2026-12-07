@@ -111,7 +111,7 @@ summary{cursor:pointer;font-weight:600}
 .unit{margin-top:8px;font-size:13px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--rule);border-radius:var(--r-md);padding:7px 9px}.unit span{color:var(--mute);font-size:12px}.unit .un{margin-top:3px;line-height:1.4}.unit details{margin-top:4px;font-size:12px;color:var(--mute)}.unit summary{cursor:pointer;color:var(--mute);font-weight:400}
 .pinfo{margin-top:6px;font-size:13px}.pinfo table{width:100%;border-collapse:collapse}.pinfo td{padding:2px 0;border-bottom:1px solid var(--rule);vertical-align:top}.pinfo td:first-child{color:var(--mute);padding-right:10px}.pinfo td:last-child{text-align:right}
 .plbl{background:none;border:0}.plbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px/1.1 var(--sans);color:#ffe3f8;text-shadow:0 0 3px #000,0 0 2px #000;max-width:180px;overflow:hidden;text-overflow:ellipsis}
-.own{margin-top:8px;font-size:13px}.own div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule);padding:2px 0}.own span{color:var(--mute);white-space:nowrap;font-size:12px}
+.own{margin-top:8px;font-size:13px}.own div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:2px 0}.own span{color:var(--mute);white-space:nowrap;font-size:12px;margin-left:auto}
 .cardnav .ctitle{flex-basis:100%;font:600 22px/1.15 var(--serif);margin:6px 0 0;text-wrap:balance}.cardnav .ctitle span{font:500 13.5px var(--sans);color:var(--mute)}
 .pp h3{font:600 19px/1.2 var(--serif);margin:0 0 4px}
 .leaflet-popup .pp h3{font-size:17px}
@@ -162,6 +162,7 @@ kbd{font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding
   .head{padding-top:0}.sub,.kbd{display:none}h1{font-size:19px}
   .leaflet-bottom{bottom:46vh}aside.min~#map .leaflet-bottom{bottom:118px}
   .lyr .lb{max-height:40vh}
+  #card{overflow-x:hidden}  /* no sideways slide on touch (Nic, 2026-12-07) */
 }
 /* stat tiles and month bars (style sheet: Card) */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
@@ -399,7 +400,7 @@ dl.kv>div{min-width:0}dl.kv dt{font-size:11.5px;color:var(--mute);line-height:1.
   <div class="revbar"><button id="copyBtn">Copy my reviews</button><span class="count" id="revCount"></span></div>
   <textarea id="copyOut" readonly aria-label="Reviews to paste back"></textarea>
 </div></div></div>
-<div class="v3d" id="v3d" role="dialog" aria-label="3D view"><header><span class="t" id="v3title">3D view</span><span class="seg" id="v3tex"><button data-t="aerial" aria-pressed="true">Aerial</button><button data-t="hill" aria-pressed="false">Hillshade</button></span><label>Vertical <input type="range" id="v3ex" min="1" max="3" step="0.25" value="1"><span id="v3exv">×1</span></label><button id="v3close" aria-label="Close 3D view">×</button></header><div id="v3c"><div class="v3stat" id="v3stat"></div></div><div class="v3help">Drag to orbit · right-drag or two fingers to pan · scroll or pinch to zoom · the 6 ft person stands at the spot · lidar and aerial: VCGI</div></div>
+<div class="v3d" id="v3d" role="dialog" aria-label="3D view"><header><span class="t" id="v3title">3D view</span><span class="seg" id="v3tex"><button data-t="hill" aria-pressed="true">Hillshade</button><button data-t="aerial" aria-pressed="false">Aerial</button></span><label>Vertical <input type="range" id="v3ex" min="1" max="3" step="0.25" value="1"><span id="v3exv">×1</span></label><button id="v3close" aria-label="Close 3D view">×</button></header><div id="v3c"><div class="v3stat" id="v3stat"></div></div><div class="v3help">Drag to orbit · right-drag or two fingers to pan · scroll or pinch to zoom · the 6 ft person stands at the spot · lidar and aerial: VCGI</div></div>
 <div class="hud" id="hud"><div class="hudprof" id="hudprof"></div></div>
 <div id="map"><div class="profpanel" id="profpanel"><header><span id="pptitle">Profile</span><button id="ppclose" aria-label="Close profile">×</button></header><div id="ppbody"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -1353,7 +1354,7 @@ async function sweep(d,C){
    the channel line and a 6 ft person at the spot, true scale by default with a vertical slider. Online only: three.js
    loads the first time it opens, elevations come from the same VCGI getSamples service as the profiles, the texture from
    the VCGI tile caches (Esri imagery fills aerial gaps). ---- */
-const V3={ex:1,tex:'aerial'};
+const V3={ex:1,tex:'hill'};
 function fillGaps(z,n){let left=z.filter(v=>v==null||isNaN(v)).length;
   for(let pass=0;left&&pass<60;pass++){left=0;const o=z.slice();
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;if(z[k]!=null&&!isNaN(z[k]))continue;let s=0,c=0;
