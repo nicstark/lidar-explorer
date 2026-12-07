@@ -288,6 +288,11 @@ body.hudon .hud{display:flex;animation:rise .35s var(--ease) both}
 .hud .v3d .v3help{display:none}
 .hudprof{flex:1;min-height:0;overflow:auto;background:var(--panel);color:var(--ink);border-radius:var(--r-lg);box-shadow:var(--e2);padding:10px 14px}
 .hudprof .prof{margin-top:0}
+/* both profiles fit the HUD (Nic, 2026-12-07): the panel is a column, each chart takes half of what is left, notes cut to one line */
+.hudprof{display:flex;flex-direction:column;overflow:hidden}.hudprof .prof{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px}
+.hudprof .prof>.pl{display:none}.hudprof #pbed,.hudprof #pxs{flex:1;min-height:0;display:flex;flex-direction:column}
+.hudprof .pchart{flex:1;min-height:0;width:100%;height:100%}
+.hudprof #pbed .pl,.hudprof #pxs .pl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 2px}
 body.hudon #map .leaflet-right{right:432px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pchart .ln.draw{stroke-dashoffset:0}}
 
@@ -445,7 +450,7 @@ function setBase(b,pill){if(!MODES.some(m=>m[0]===b))b='map';base=b;try{localSto
   if(b==='map'){hsEsri.addTo(map);hsLidar.addTo(map)}else(b==='hill'||inv?hill:aerial).addTo(map);if(b==='spot')(inv?aerialTop:hillTop).addTo(map);
   SP.classList.toggle('lens',b==='spot');
   document.body.dataset.base=b==='hill'||b==='map'||inv?'hill':'aerial';document.body.classList.toggle('mapview',b==='map');
-  document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill()}
+  document.querySelectorAll('.basesw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));if(pill)modePill();if(typeof waterFade==='function')waterFade()}
 const bc=L.control({position:'topright'});bc.onAdd=()=>{const d=L.DomUtil.create('div','basesw');d.innerHTML=MODES.map(([k,n])=>`<button data-b="${k}" aria-pressed="false"${k==='spot'?' title="A lens follows the mouse. Click again to swap lidar and aerial. [ and ] change its size, V cycles the views."':''}>${n}</button>`).join('');L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b==='spot'&&base==='spot'){spotInv=!spotInv;try{localStorage.setItem('rutland-falls-spotinv',spotInv?'1':'0')}catch(x){}setBase('spot');modePill(`<b>${spotInv?'Aerial lens on lidar':'Lidar lens on aerial'}</b>`)}else setBase(b.dataset.b)});return d};bc.addTo(map);
 const pillEl=L.DomUtil.create('div','modepill',map.getContainer());let pillT;
 function modePill(txt){pillEl.innerHTML=txt||MODES.map(([k,n])=>`<i class="${k===base?'on':''}"></i>${k===base?`<b>${n}</b>`:''}`).join('');pillEl.classList.add('show');clearTimeout(pillT);pillT=setTimeout(()=>pillEl.classList.remove('show'),1400)}
@@ -614,14 +619,18 @@ let hCtl=null,hTimer=null,HLN=[],hiStream=null;
 /* water leads at every zoom (Nic, 2026-12-07): the stored VHD network (orders 2 and up, lakes) below the roads, kit colors
    (RRPC Maps: water #a9c3d9, waterlines #6a8cb0, water labels #2e4a66); the live VHD lines add the small streams from zoom 13 */
 const WCOL={fill:'#a9c3d9',line:'#6a8cb0'},HLIVE=L.layerGroup(),WAT=L.layerGroup();REFL.hydro.addLayer(WAT).addLayer(HLIVE);
-map.createPane('water');map.getPane('water').style.zIndex=404;const WR=L.svg({pane:'water'});
-const wW=(o,z)=>Math.max(.6,(o-1)*.65+.3)*(z<=11?1.05:z<=12?1.05:z<=13?1.15:1.3);
+map.createPane('water');map.getPane('water').style.zIndex=404;map.getPane('water').style.mixBlendMode='multiply';const WR=L.svg({pane:'water'});
+const wW=(o,z)=>Math.max(.6,(o-1)*.65+.3)*(z<=11?1.05:z<=13?1.05:z<=14?.9:.75);
+/* the water must not hide the lidar (Nic, 2026-12-07): multiplied over the terrain (kit rule 6) and fading as you zoom in,
+   more over the lidar and aerial views, where the channel itself is what you look at */
+function waterFade(){const p=map.getPane('water');if(!p)return;const z=map.getZoom(),img=document.body.dataset.base!=='hill'||!document.body.classList.contains('mapview');
+  p.style.opacity=img?(z>=15?.35:z>=13?.5:.7):(z>=15?.55:z>=13?.75:1)}
 const wMinO=z=>z<=9?5:z<=10?4:z<=11?3:2,wMinA=z=>z<=10?.2:z<=11?.05:0;
 let WREF=null;
 function drawWater(){WAT.clearLayers();if(!WREF)return;const z=map.getZoom(),mo=wMinO(z),ma=wMinA(z);
   for(const k of WREF.lakes)if(k.a>=ma)L.polygon(k.g,{renderer:WR,pane:'water',stroke:false,fillColor:WCOL.fill,fillOpacity:1,interactive:false}).addTo(WAT);
   for(const w of WREF.water)if(w.o>=mo)L.polyline(w.g,{renderer:WR,pane:'water',color:WCOL.line,opacity:1,weight:wW(w.o,z),dashArray:w.i&&z>=12?'4 3':null,lineCap:'round',lineJoin:'round',interactive:false}).addTo(WAT)}
-map.on('zoomend',drawWater);
+map.on('zoomend',drawWater);map.on('zoomend',waterFade);waterFade();
 /* stream popup: what VHD says about it, and the candidates along it (the named stream's loaded segments, or this one segment) */
 function streamPopup(f,ll){
   const p=f.properties,nm=(p.GNIS_NAME||'').trim();
@@ -1446,12 +1455,11 @@ async function sweep(d,C){
   if(RM.matches||!hudOn()||C.swept===d.rank)return;C.swept=d.rank;
   await Promise.race([V3.ready||Promise.resolve(),new Promise(r=>setTimeout(r,9000))]);
   const el=$('pbed');if(!el||!el._at||state.sel!==d.rank||C.lock)return;
-  const B=C.bed.filter(r=>r.z!=null),a=B[0].d,b=B[B.length-1].d,dur=cl((b-a)/35,6,14)*1000;
+  const B=C.bed.filter(r=>r.z!=null),a=B[0].d,b=B[B.length-1].d,dur=cl((b-a)/35,6,14)*3000;  /* a third of the first speed, down and back on a loop (Nic, 2026-12-07) */
   let live=true;const stop=()=>{live=false};el.addEventListener('pointerenter',stop,{once:true});
   await new Promise(r=>setTimeout(r,500));const t0=performance.now();
   const f=t=>{if(!live||state.sel!==d.rank||!el.isConnected||C.lock)return;
-    const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(2-2*k,2)/2;el._at(a+(b-a)*e);
-    if(k<1)requestAnimationFrame(f);else setTimeout(()=>{if(live&&state.sel===d.rank&&!C.lock)el._off()},900)};
+    const ph=((t-t0)/dur)%2,k=ph<1?ph:2-ph,e=k<.5?2*k*k:1-Math.pow(2-2*k,2)/2;el._at(a+(b-a)*e);requestAnimationFrame(f)};
   requestAnimationFrame(f)}
 /* ---- 3D view of a candidate (feature 13). Lidar terrain around the spot with the aerial (or hillshade) draped on it,
    the channel line and a 6 ft person at the spot, true scale by default with a vertical slider. Online only: three.js
@@ -1558,10 +1566,11 @@ async function open3D(d){
       for(const l of lines)scene.add(l)};
     build();
     const controls=new OrbitControls(cam,renderer.domElement);controls.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.maxPolarAngle=Math.PI*.47;
-    const tgt=person.position.clone();controls.target.copy(tgt);
+    /* turns around the middle of the terrain block (not the spot, which can sit off center), so the distance stays the same all the way round */
+    const tgt=new THREE.Vector3(0,(hAt(cx,cy)-zmin)*V3.ex,0);controls.target.copy(tgt);
     /* slow turn until the first drag or scroll */
     controls.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.autoRotateSpeed=.7;controls.addEventListener('start',()=>{controls.autoRotate=false});
-    const relief=Math.max(...z)-zmin,cf=hudOn()?1.4:1;cam.position.set(tgt.x+half*.55*cf,tgt.y+(Math.max(relief,half*.45)+20)*cf,tgt.z+half*1.05*cf);controls.update();
+    const relief=Math.max(...z)-zmin,cf=hudOn()?1.05:1;cam.position.set(tgt.x+half*.55*cf,tgt.y+(Math.max(relief*.7,half*.45)+10)*cf,tgt.z+half*1.05*cf);controls.update();
     Object.assign(V3,{scene,renderer,controls,G:{THREE,tex,mesh,build,bb,zl,T,lls,n,person,mark}});
     const loop=()=>{V3.raf=requestAnimationFrame(loop);controls.update();renderer.render(scene,cam)};loop();
     V3.ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});V3.ro.observe(box);
