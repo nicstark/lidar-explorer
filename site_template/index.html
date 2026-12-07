@@ -1416,6 +1416,15 @@ function more(n=PAGE){if(shown>=LV.length)return;$('list').insertAdjacentHTML('b
 function refreshList(){LV=D.filter(d=>visible(d));updateCounts(LV);renderList()}
 for(const id of ['list','side'])$(id).addEventListener('scroll',e=>{const o=e.currentTarget;if(o.scrollTop+o.clientHeight>o.scrollHeight-400)more()},{passive:true});  /* the list scrolls itself on desktop, the whole sheet on phones */
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.r)});
+/* hovering a row lights its dot on the map (Nic, 2026-12-07): the dot grows and comes to the front inside an accent ring */
+let lhR=null,lhRing=null,lhRad=0;
+function listHover(r){if(r===lhR)return;
+  if(lhR!=null){const m=marks[lhR];if(m&&lhRad)m.setRadius(lhRad);if(lhRing){map.removeLayer(lhRing);lhRing=null}lhR=null;lhRad=0}
+  if(r==null||r===state.sel)return;const m=marks[r],d=BYR[r];if(!m||!d||!map.hasLayer(m))return;
+  lhR=r;lhRad=m.getRadius();m.setRadius(lhRad*1.3);m.bringToFront();
+  lhRing=L.circleMarker([d.lat,d.lon],{renderer:LBR,pane:'lbl',radius:ringOut(d)*1.3+4,color:'#e2632b',weight:2.5,fill:false,interactive:false,className:'selring'}).addTo(map)}
+$('list').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('button[data-r]');listHover(b?+b.dataset.r:null)});
+$('list').addEventListener('pointerleave',()=>listHover(null));
 /* ---- selection and the detail card ---- */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.cardnav button,.rvb button,.revbar button,.basesw button');if(!b||RM.matches)return;
   const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height),i=document.createElement('i');i.className='ripple';
@@ -1433,7 +1442,7 @@ function hiliteMark(r){
 }
 /* 'show' on the tight-notch row: a ring at the tightest measured section */
 let notchMk=null;const notchOff=()=>{if(notchMk)map.removeLayer(notchMk);notchMk=null};
-function select(r,fly=true){notchOff();tlOff();
+function select(r,fly=true){listHover(null);notchOff();tlOff();
   const d=BYR[r];if(!d)return;
   if(!state.sel)listTop=$('list').scrollTop;
   state.sel=r;hiliteMark(r);
@@ -1451,7 +1460,7 @@ function zoomTo(d){const z=Math.max(map.getZoom(),16);let c=L.latLng(d.lat,d.lon
 let COB=null;
 /* on a phone the list is a bottom sheet over the map: fit the county into the part you can see */
 function sheetPad(o={}){const a=document.querySelector('aside');if(!matchMedia('(max-width:760px)').matches||!a)return o;return {...o,paddingTopLeft:[8,8],paddingBottomRight:[8,a.getBoundingClientRect().height+8]}}
-function closeCard(out){if(out&&COB&&state.sel)map.flyToBounds(COB,sheetPad({duration:.7}));hudHide();hover(null);if(selRing){map.removeLayer(selRing);selRing=null}  /* the walkthrough's map marker and the selection ring both go (Nic, 2026-12-07) */notchOff();tlOff();xsLine(null);state.sel=null;hiliteMark(null);$('side').classList.remove('detail');renderList();$('list').scrollTop=listTop}
+function closeCard(out){listHover(null);if(out&&COB&&state.sel)map.flyToBounds(COB,sheetPad({duration:.7}));hudHide();hover(null);if(selRing){map.removeLayer(selRing);selRing=null}  /* the walkthrough's map marker and the selection ring both go (Nic, 2026-12-07) */notchOff();tlOff();xsLine(null);state.sel=null;hiliteMark(null);$('side').classList.remove('detail');renderList();$('list').scrollTop=listTop}
 function step(k){if(!LV.length)return;const i=state.sel?LV.indexOf(BYR[state.sel]):-1;const j=Math.max(0,Math.min(LV.length-1,i<0?0:i+k));select(LV[j].rank)}
 $('card').addEventListener('click',e=>{const id=e.target.id;if(id==='back')closeCard(true);else if(id==='prev')step(-1);else if(id==='next')step(1);else if(id==='zoomto')zoomTo(BYR[state.sel]);else if(id==='v3dbtn'){if(HUDQ.matches&&!hudOn())hudShow(BYR[state.sel]);else if(!HUDQ.matches)open3D(BYR[state.sel])}
   const a=e.target.closest('.nll');if(a){e.preventDefault();const ll=a.dataset.ll.split(',').map(Number);notchOff();
