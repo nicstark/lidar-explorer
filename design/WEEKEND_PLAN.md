@@ -39,6 +39,7 @@ Chosen settings (Nic, 2026-12-03): **Manrope** body, **light mode** default (dar
 - Water first: stored VHD rivers (order 2 and up) and lakes in the kit's water colors at every zoom, multiplied over the terrain and fading over lidar; italic river and lake names; gorge reaches at every zoom; falls a stronger blue. Water slider removed (every candidate shows).
 - Views: Map, Spotlight, Lidar, Aerial (Mixed removed). Clicking Spotlight again swaps it to lidar with an aerial lens.
 - HUD from 1200 px: titled profiles with twirldown notes that fit the panel, a looping walkthrough with play/pause and speed, the 3D camera following the scan around the block center. 3D vertical slider removed (true scale). Locator 2/3 size, bottom right. Parcel owners in a twirldown.
+- Later the same day: 7 sky illumination relief replaces the Esri hillshade in the Map view (`run.py relief`); 9 Slope layer (20° yellow to 60° purple, zoom 12+); 10 How it works at the top of Help, with the score chart of the top gorge or falls as a worked example. Map dots zoom to the feature; back to the list zooms out to the county. Parcel records show in the side pane.
 - Parked: guidebook photos (the site is public; would need Cloudflare Pages with Access first).
 
 ## Tasks, in order

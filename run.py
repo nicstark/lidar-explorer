@@ -1042,6 +1042,46 @@ SITE_FIELDS = ["rank", "id", "kind", "height_m", "length_m", "sharpest_10m", "ar
                "sga_reach", "sga_stream", "sga_grade", "sga_gorge", "sga_bed", "sga_note", "nic_v", "nic_what", "known", "gnis"]
 
 
+def step_relief():
+    """Sky illumination relief for the map's Map view (Nic, 2026-12-07): the 10 m coarse DEM lit by an overcast CIE sky
+    (Kennelly and Stewart 2014, via the vendored trf package, CC0), cut into web map tiles at zoom 9 to 14 in site/relief.
+    Grayscale JPEG, flat open ground white so the map multiplies it over its light ground. Runs in a few minutes; rerun only
+    if the DEM changes."""
+    sys.path.insert(0, str(C.ROOT / "vendor"))
+    from trf import sky, terrain
+    from rasterio.warp import reproject, Resampling
+    from rasterio.transform import from_bounds
+    from PIL import Image
+    import math
+    src = rasterio.open(C.WORK / "coarse_dem.tif"); dem = src.read(1).astype(np.float32)
+    bad = ~np.isfinite(dem) | (dem < -1000)
+    if src.nodata is not None: bad |= dem == src.nodata
+    dem[bad] = dem[~bad].min()
+    L = sky.lights(sky.build_mesh(sky.SkyDensity.MEDIUM), sky.CIEregistry["OVERCAST"], 315, 45, min_elevation=2.5)
+    log("relief: sky illumination,", len(L), "lights,", dem.shape)
+    r = sky.illuminate(terrain.Terrain(dem=dem, dx=src.transform.a, dy=src.transform.e), L, dtype=np.float32)
+    top = np.percentile(r[~bad], 99.5)
+    g = np.clip(1 - (1 - np.clip(r / top, 0, 1)) * 1.7, 0, 1)   # open flat ground white, contrast lifted for multiply
+    g = (g * 255).astype(np.uint8); g[bad] = 255
+    out = C.SITE / "relief"; shutil.rmtree(out, ignore_errors=True)
+    R = 6378137 * math.pi
+    from rasterio.warp import transform_bounds
+    w, s_, e, n = transform_bounds(src.crs, "EPSG:3857", *src.bounds)
+    count = 0
+    for z in range(9, 15):
+        t = 2 * R / 2 ** z
+        for x in range(int((w + R) // t), int((e + R) // t) + 1):
+            for y in range(int((R - n) // t), int((R - s_) // t) + 1):
+                x0 = -R + x * t; y1 = R - y * t
+                dst = np.full((256, 256), 255, np.uint8)
+                reproject(g, dst, src_transform=src.transform, src_crs=src.crs, dst_transform=from_bounds(x0, y1 - t, x0 + t, y1, 256, 256),
+                          dst_crs="EPSG:3857", resampling=Resampling.bilinear if z >= 13 else Resampling.average, src_nodata=None, dst_nodata=None)
+                if dst.min() >= 250: continue
+                f = out / str(z) / str(x); f.mkdir(parents=True, exist_ok=True)
+                Image.fromarray(dst, "L").save(f / f"{y}.jpg", quality=80, optimize=True); count += 1
+    log("relief tiles:", count, "in", out)
+
+
 def rings_of(g):
     """polygon or multipolygon in 4326 to [[ [lat,lon], ... ], ...] rings, holes included"""
     return [[[round(y, 5), round(x, 5)] for x, y in r.coords] for p in (g.geoms if hasattr(g, "geoms") else [g]) if p.geom_type == "Polygon" for r in [p.exterior, *p.interiors]]
@@ -1213,6 +1253,6 @@ if __name__ == "__main__":
         step_tiles(only=tids, keep_dem=a.keep_dem); step_merge(); step_notch(); step_score(); step_known(); step_site()
         sys.exit()
     steps = {"fetch": step_fetch, "coarse": step_coarse, "tiles": lambda: step_tiles(a.only, a.keep_dem), "merge": step_merge,
-             "notch": step_notch, "notchfine": step_notchfine, "rivers": step_rivers, "score": step_score, "known": step_known, "site": step_site}
+             "notch": step_notch, "notchfine": step_notchfine, "rivers": step_rivers, "score": step_score, "known": step_known, "site": step_site, "relief": step_relief}
     for s in (list(steps) if a.step == "all" else [a.step]):
         log("==", s); steps[s]()
