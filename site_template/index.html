@@ -112,6 +112,9 @@ body.mapview #map{background:#f3f4f5}
 @media (max-width:760px),(max-height:440px){.locmap{display:none}}
 .kdef{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.4}
 .unit{margin-top:8px;font-size:13px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--rule);border-radius:var(--r-md);padding:7px 9px}.unit span{color:var(--mute);font-size:12px}.unit .un{margin-top:3px;line-height:1.4}.unit details{margin-top:4px;font-size:12px;color:var(--mute)}.unit summary{cursor:pointer;color:var(--mute);font-weight:400}
+.pbox{margin:8px 18px;padding:10px 12px;background:var(--tile);border-radius:var(--r-md,10px);animation:rise .3s var(--ease) both}#card .pbox{margin:12px 0}
+.pbh{display:flex;align-items:center;gap:8px;font-size:13.5px}.pbh b{flex:1}.pbx{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:17px}.pbx:hover{background:var(--panel);color:var(--ink)}
+.pbo{font-size:13px;margin-top:2px}.own [data-span]{cursor:pointer}.own [data-span]:hover,.own .hit{color:var(--accent)}.own .prec{margin:4px 0 8px;display:block;border:0}
 .pinfo{margin-top:6px;font-size:13px}.pinfo table{width:100%;border-collapse:collapse}.pinfo td{padding:2px 0;border-bottom:1px solid var(--rule);vertical-align:top}.pinfo td:first-child{color:var(--mute);padding-right:10px}.pinfo td:last-child{text-align:right}
 .plbl{background:none;border:0}.plbl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px/1.1 var(--sans);color:#ffe3f8;text-shadow:0 0 3px #000,0 0 2px #000;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .own{font-size:13px}.own div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:2px 0}.own span{color:var(--mute);white-space:nowrap;font-size:12px;margin-left:auto}
@@ -595,9 +598,7 @@ function loadParcels(){
       REFL.parcels.clearLayers();
       L.geoJSON(j,{pane:'parc',renderer:PR,style:{color:'#ff4fd8',weight:1.6,opacity:.9,fill:true,fillOpacity:0},
         onEachFeature:(f,l)=>{const s=f.properties.SPAN,o=SPANOWN[s]||(f.properties.OWNER1||'').trim();l._plbl=o||s;
-          /* a standalone popup, not bound to the shape: opening it pans the map, which reloads parcels and would remove a bound popup */
-          l.on('click',e=>{L.DomEvent.stop(e);const pp=L.popup({maxWidth:340,maxHeight:420}).setLatLng(e.latlng)
-            .setContent(`<div class="pp"><h3>Parcel ${esc(s)}</h3>${o?esc(o):''}<div class="pinfo">Loading…</div></div>`).openOn(map);parcelInfo(s,pp)})}}).addTo(REFL.parcels);
+          l.on('click',e=>{L.DomEvent.stop(e);parcelBox(s,o)})}}).addTo(REFL.parcels);
       labelParcels();
     }).catch(()=>{});
   },250);
@@ -680,17 +681,29 @@ function pfmt(k,v){
   if(PMONEY.test(k)&&typeof v==='number')return '$'+Math.round(v).toLocaleString();
   return String(v);
 }
-function parcelInfo(span,popup){
-  const show=j=>{const a=j||{};const rows=PFIELDS.filter(([k])=>a[k]!=null&&String(a[k]).trim()!==''&&!(typeof a[k]==='number'&&a[k]===0&&!/YEAR/.test(k)))
-      .map(([k,l])=>`<tr><td>${l}</td><td>${esc(pfmt(k,a[k]))}</td></tr>`).join('');
-    /* rewrite the popup's stored content: popup.update() would re-render from it and wipe a DOM-only edit */
-    const c=document.createElement('div');c.innerHTML=popup.getContent();const el=c.querySelector('.pinfo');
-    if(el){el.innerHTML=rows?`<table>${rows}</table>`:'No grand list record found.';popup.setContent(c.innerHTML)}};
-  if(PCACHE[span])return show(PCACHE[span]);
-  const q=new URLSearchParams({where:`SPAN='${String(span).replace(/'/g,"''")}'`,outFields:Object.keys(OWN).length?'*':'SPAN,TNAME,ACRESGL,YEAR',returnGeometry:false,f:'json'});
-  fetch(PARCEL_URL+'?'+q).then(r=>r.json()).then(j=>{const a=(j.features&&j.features[0]&&j.features[0].attributes)||null;PCACHE[span]=a;show(a)})
-    .catch(()=>popup.setContent(String(popup.getContent()).replace('Loading…','Could not reach VCGI.')));
-}
+/* the record goes in the side pane, not a popup (Nic, 2026-12-07). If the open card lists this parcel among its owners, that row
+   opens with the record under it; otherwise a parcel block shows in the card (after the owners) or above the list. */
+function parcelRows(span){
+  const got=span in PCACHE?Promise.resolve(PCACHE[span]):fetch(PARCEL_URL+'?'+new URLSearchParams({where:`SPAN='${String(span).replace(/'/g,"''")}'`,outFields:Object.keys(OWN).length?'*':'SPAN,TNAME,ACRESGL,YEAR',returnGeometry:false,f:'json'}))
+    .then(r=>r.json()).then(j=>{const a=(j.features&&j.features[0]&&j.features[0].attributes)||null;PCACHE[span]=a;return a});
+  return got.then(a=>{a=a||{};const rows=PFIELDS.filter(([k])=>a[k]!=null&&String(a[k]).trim()!==''&&!(typeof a[k]==='number'&&a[k]===0&&!/YEAR/.test(k)))
+    .map(([k,l])=>`<tr><td>${l}</td><td>${esc(pfmt(k,a[k]))}</td></tr>`).join('');return rows?`<table>${rows}</table>`:'No grand list record found.'}).catch(()=>'Could not reach VCGI.')}
+function parcelBox(span,owner){
+  document.querySelectorAll('.pbox,.own .prec').forEach(x=>x.remove());document.querySelectorAll('.own .hit').forEach(x=>x.classList.remove('hit'));
+  const inCard=$('side').classList.contains('detail'),own=inCard&&$('card').querySelector('details.own'),
+    row=own&&[...own.querySelectorAll('[data-span]')].find(x=>x.dataset.span===String(span));
+  let tgt,scr;
+  if(row){own.open=true;row.classList.add('hit');row.insertAdjacentHTML('afterend','<div class="prec pinfo">Loading…</div>');tgt=row.nextElementSibling;scr=row}
+  else{const h=`<section class="pbox"><div class="pbh"><b>Parcel ${span?esc(span):''}</b><button class="pbx" aria-label="Close the parcel record">×</button></div>${owner?`<div class="pbo">${esc(owner)}</div>`:''}<div class="pinfo">Loading…</div></section>`;
+    if(inCard){if(own)own.insertAdjacentHTML('afterend',h);else $('card').insertAdjacentHTML('beforeend',h)}else $('count').insertAdjacentHTML('afterend',h);
+    scr=document.querySelector('.pbox');tgt=scr.querySelector('.pinfo')}
+  if(innerWidth<=760&&$('side').classList.contains('min'))sheet('mid');
+  scr.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});  /* the row or block at the top, its record under it */
+  if(!span){tgt.textContent='This shape has no SPAN, so it has no grand list record (often a road or water).';return}
+  parcelRows(span).then(h=>{if(tgt.isConnected)tgt.innerHTML=h})}
+document.addEventListener('click',e=>{if(e.target.closest('.pbx')){e.target.closest('.pbox').remove();return}
+  const r=e.target.closest('.own [data-span]');if(!r)return;  /* an owner row in the card opens or closes its record */
+  if(r.classList.contains('hit')){r.classList.remove('hit');const n=r.nextElementSibling;if(n&&n.classList.contains('prec'))n.remove()}else parcelBox(r.dataset.span)});
 /* locator map: county and town lines, the current view, and the town the view is centered on (shaded and named),
    so a zoom into unlabeled woods still says where you are. Hidden only on phones. */
 let LM=null,LMbox=null,LMpt=null,LMtown=null,TPOLY=[];
@@ -950,7 +963,7 @@ function flowBlock(d){
 }
 function owners(d){
   const o=OWN[d.rank];if(!o||!o.length)return '';
-  return `<details class="tw own"><summary>Parcel owner${o.length>1?'s':''}</summary>${o.map(x=>`<div>${esc(x.o)}<span>${x.ac!=null?x.ac+' ac':''}${x.span?' · '+esc(x.span):''}</span></div>`).join('')}</details>`;  /* closed twirldown, largest overlap first (Nic, 2026-12-07) */
+  return `<details class="tw own"><summary>Parcel owner${o.length>1?'s':''}</summary>${o.map(x=>`<div${x.span?` data-span="${esc(x.span)}" role="button" tabindex="0"`:''}>${esc(x.o)}<span>${x.ac!=null?x.ac+' ac':''}${x.span?' · '+esc(x.span):''}</span></div>`).join('')}</details>`;  /* closed twirldown, largest overlap first (Nic, 2026-12-07) */
 }
 /* bedrock unit popup: what the rock is, how often streams cut gorges in it here, and the state map's own description */
 function unitPopup(code,rate){
