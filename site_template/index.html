@@ -169,8 +169,8 @@ body.mapview #map{background:#f3f4f5}.skyrel{mix-blend-mode:multiply}
 .basesw{display:flex;gap:2px;padding:3px;background:var(--chrome-bg);border-radius:999px;box-shadow:var(--chrome-sh)}
 .basesw button{font:600 13px var(--sans);border:0;background:transparent;color:var(--mute);padding:6px 14px;min-height:34px;border-radius:999px;cursor:pointer;transition:background .18s,color .18s}
 .basesw button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.legend{background:var(--chrome-bg);color:var(--ink);padding:7px 11px;border-radius:var(--chrome-r);font-size:13px;line-height:1.6;box-shadow:var(--chrome-sh)}
-.legend i{display:inline-block;vertical-align:-1px;margin-right:5px}
+.lyr .key{display:flex;flex-wrap:wrap;gap:2px 14px;padding:7px 0 6px;margin-bottom:2px;border-bottom:1px solid var(--rule);color:var(--mute);font-size:12px;line-height:1.5}  /* the map key sits at the top of Layers (Nic, 2026-12-07) */
+.lyr .key span{white-space:nowrap}.lyr .key i{display:inline-block;vertical-align:-1px;margin-right:5px}
 .kbd{font-size:12px;color:var(--mute);padding:0 18px 8px}
 kbd{font:11px var(--mono);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
 /* phones: map full screen, the sidebar becomes a bottom sheet with three heights */
@@ -906,7 +906,7 @@ const LYR=[['slope','<span style="background:linear-gradient(90deg,#f6d84a,#f39c
   ['names','<span style="color:#7b3fa0">●</span> GNIS falls, gulf, gorge names','',0]];
 const LKEY='rutland-falls-layers-open';
 const lc=L.control({position:'topright'});lc.onAdd=()=>{const d=L.DomUtil.create('div','lyr'+(localStorage.getItem(LKEY)==='1'?' open':''));
-  d.innerHTML=`<button aria-expanded="${d.classList.contains('open')}">Layers <span id="lyrN"></span></button><div class="lb">${LYR.map(([k,t,hint,on])=>`<label><input type="checkbox" data-k="${k}" ${lyrOn(k)?'checked':''}><span>${t}${hint?`<span class="hint">${hint}</span>`:''}</span></label>`).join('')}</div>`;
+  d.innerHTML=`<button aria-expanded="${d.classList.contains('open')}">Layers <span id="lyrN"></span></button><div class="lb"><div class="key"><span><i style="width:10px;height:10px;border-radius:50%;background:#c0552f;box-shadow:0 0 0 1.2px #121516"></i>Dot size = rank score</span><span><i style="width:16px;height:4px;border-radius:2px;background:#c0552f"></i>Gorge reach</span></div>${LYR.map(([k,t,hint,on])=>`<label><input type="checkbox" data-k="${k}" ${lyrOn(k)?'checked':''}><span>${t}${hint?`<span class="hint">${hint}</span>`:''}</span></label>`).join('')}</div>`;
   const cnt=()=>{d.querySelector('#lyrN').textContent=`${d.querySelectorAll('input:checked').length} on`};
   d.querySelector('button').addEventListener('click',()=>{const o=d.classList.toggle('open');d.querySelector('button').setAttribute('aria-expanded',o);try{localStorage.setItem(LKEY,o?'1':'0')}catch(e){}});
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
@@ -1554,8 +1554,6 @@ $('helpbtn').addEventListener('click',()=>help(true));$('hclose').addEventListen
 $('help').addEventListener('click',e=>{if(e.target.id==='help')help(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('on')){e.stopImmediatePropagation();help(false)}
   else if(e.key==='?'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();help(true)}},true);
-const leg=L.control({position:'bottomright'});leg.onAdd=()=>{const d=L.DomUtil.create('div','legend');
-  d.innerHTML='<i style="width:10px;height:10px;border-radius:50%;background:#c0552f;box-shadow:0 0 0 1.2px #121516"></i>Dot size = rank score<br><i style="width:16px;height:4px;border-radius:2px;background:#c0552f"></i>Gorge reach';return d};leg.addTo(map);
 fetch('owners.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{OWN=o||{};for(const v of Object.values(OWN))for(const x of v)if(x.span)SPANOWN[x.span]=x.o})
   .then(()=>fetch('candidates.json')).then(r=>r.json()).then(j=>{D=j;MAXS=Math.max(...D.map(d=>d.score||0))||1;for(const d of D){BYR[d.rank]=d;d.access=d.access||'';d.flow=d.flow||'';const id=idOf(d);if(d.nic_v&&!(REV[id]&&REV[id].v))REV[id]=Object.assign(REV[id]||{},{v:d.nic_v,what:d.nic_what||'',rank:d.rank,kind:d.kind,ht_ft:ft(d.height_m)})}saveRev();draw()})
   .catch(()=>{$('count').textContent='Could not load candidates.'});
