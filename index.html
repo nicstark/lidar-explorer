@@ -104,6 +104,14 @@ body.mapview #map{background:#f3f4f5}.skyrel{mix-blend-mode:multiply}
 .leaflet-popup{color-scheme:light}
 .leaflet-popup-content{font:14px/1.45 var(--sans);margin:12px 14px;min-width:220px}
 .leaflet-tooltip{font:600 13px var(--sans)}
+/* zoom buttons match the other map controls (Nic, 2026-12-07) */
+.leaflet-bar{border:0!important;box-shadow:var(--chrome-sh)!important;border-radius:var(--chrome-r)!important;overflow:hidden}
+.leaflet-bar a{background:var(--chrome-bg)!important;color:var(--ink)!important;border-bottom:1px solid var(--rule)!important}.leaflet-bar a:last-child{border-bottom:0!important}
+.leaflet-bar a:hover{color:var(--accent)!important}.leaflet-bar a.leaflet-disabled{color:color-mix(in srgb,var(--mute) 45%,transparent)!important}
+/* credits: one small link; the sources open above it */
+.leaflet-control-attribution{display:none}.credon .leaflet-control-attribution{display:block;max-width:300px;margin:0 8px 4px 0!important;padding:6px 10px!important;border-radius:var(--chrome-r);background:var(--chrome-bg)!important;color:var(--mute);box-shadow:var(--chrome-sh);font:12px/1.45 var(--sans)}
+.leaflet-control-attribution a{color:var(--ink)}.leaflet-control-attribution svg{display:none!important}
+.credbtn{all:unset;cursor:pointer;margin:0 8px 6px 0!important;padding:2px 8px;border-radius:999px;background:var(--chrome-bg);color:var(--mute);font:600 11px var(--sans);box-shadow:var(--chrome-sh)}.credbtn:hover,.credon .credbtn{color:var(--ink)}
 .locmap{width:127px;background:var(--chrome-bg);border-radius:var(--chrome-r);box-shadow:var(--chrome-sh);border:2px solid #fff;cursor:pointer;overflow:hidden}
 .locmap .lmap{height:147px}body.popup-on .locmap{visibility:hidden}
 .ltown{font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-align:center;padding:5px 3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--rule)}  /* theme colors, so it shows in dark mode */
@@ -144,7 +152,7 @@ body.mapview #map{background:#f3f4f5}.skyrel{mix-blend-mode:multiply}
   text-shadow:-1.5px 0 rgba(255,255,255,.6),1.5px 0 rgba(255,255,255,.6),0 -1.5px rgba(255,255,255,.6),0 1.5px rgba(255,255,255,.6),0 0 4px rgba(255,255,255,.6)}
 .lbl.plc.pk span,[data-base] .lbl.plc.pk span{transform:translate(-5px,-7px);color:#3a3c4a;line-height:1.15}
 .lbl.plc.pk i{font-style:normal;font-size:10px;margin-right:4px;color:#5a4a3a}.lbl.plc.pk b{font-weight:600}
-.lbl.plc.pk small{display:block;margin-left:14px;font:500 11px var(--mono);color:#5d6070}
+.lbl.plc.pk small{display:block;margin-left:14px;font:500 11px var(--sans);font-variant-numeric:tabular-nums;color:#5d6070}
 [data-base=aerial] .lbl.plc.pk span,[data-base=aerial] .lbl.plc.pk small,[data-base=aerial] .lbl.plc.pk i{color:#fff}
 .lbl.plc.town span{font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .lbl.plc.wat span,[data-base] .lbl.plc.wat span{font-family:var(--serif);color:#2e4a66;font-style:italic;font-weight:500;font-size:13px;letter-spacing:.01em}
@@ -326,7 +334,7 @@ body.hudon #map .leaflet-right{right:432px}
 .kr input{appearance:none;margin:0;flex:none;width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--rule);background:var(--panel);display:grid;place-content:center;cursor:pointer}
 .kr input:checked{background:var(--ink);box-shadow:none}.kr input:checked::after{content:"";width:8px;height:4px;border:2px solid var(--panel);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .kr input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.klist{column-gap:10px}.kr>span:nth-of-type(2){line-height:1.15}.kr .dot{width:9px;height:9px;border-radius:50%;flex:none}.kr .n{margin-left:auto;font:500 12px var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+.klist{column-gap:10px}.kr>span:nth-of-type(2){white-space:nowrap}.klist>.kr:last-child:nth-child(odd){grid-column:1/-1}.kr>span:nth-of-type(2){line-height:1.15}.kr .dot{width:9px;height:9px;border-radius:50%;flex:none}.kr .n{margin-left:auto;font:500 12px var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
 .kr input:not(:checked)~span{opacity:.55}
 #count{padding:8px 18px 6px;border-bottom:1px solid var(--rule);font-size:13px}#count b{color:var(--ink)}
 aside.detail #count{display:none}
@@ -582,6 +590,9 @@ function labelRoads(){RDL.clearLayers();const z=map.getZoom();if(z<12||!RDF.leng
       L.marker(map.containerPointToLatLng(c.c),{pane:'roadlbl',interactive:false,keyboard:false,icon:lab(n,'rdl'+(o.t===0?' hw':''),ang)}).addTo(RDL)}}}
 map.on('moveend',loadRoads);map.on('zoomend',()=>{RDL.clearLayers()});loadRoads();
 map.attributionControl.addAttribution('Roads: VCGI E911, place names: VCGI geographic names');
+{const cb=L.control({position:'bottomright'});cb.onAdd=()=>{const b=L.DomUtil.create('button','credbtn');b.textContent='Credits';b.setAttribute('aria-expanded','false');
+  b.onclick=e=>{L.DomEvent.stop(e);const o=map.getContainer().classList.toggle('credon');b.setAttribute('aria-expanded',o)};L.DomEvent.disableClickPropagation(b);return b};cb.addTo(map);
+  map.on('click',()=>map.getContainer().classList.remove('credon'))}
 /* peak label: a small triangle on the summit, the name beside it and the height under the name (Nic, 2026-12-07) */
 const labPk=(n,e)=>L.divIcon({className:'lbl plc pk',html:`<span><i>▲</i><b>${esc(n)}</b>${e?`<small>${e.toLocaleString()} ft</small>`:''}</span>`,iconSize:[0,0]});
 const lab=(t,cls,a)=>L.divIcon({className:'lbl '+cls,html:`<span style="transform:translate(-50%,-50%) rotate(${a||0}deg)">${esc(t)}</span>`,iconSize:[0,0]});
@@ -865,7 +876,12 @@ fetch('reference.json').then(r=>r.json()).then(R=>{
   const plz=()=>{const z=map.getZoom(),box=[];PL.clearLayers();
     const put=(c,n,cls,w,h,a)=>{const p=map.latLngToContainerPoint(c),b=[p.x-w/2-4,p.y-h/2-3,p.x+w/2+4,p.y+h/2+3];
       if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;box.push(b);
-      L.marker(c,{pane:'placelbl',interactive:false,keyboard:false,icon:lab(n,cls,a)}).addTo(PL);return true};
+      L.marker(c,{pane:/town/.test(cls)?'pklbl':'placelbl',interactive:false,keyboard:false,icon:lab(n,cls,a)}).addTo(PL);return true};  /* town names sit over the dots */
+    /* keep names off the map buttons and the screen edge */
+    const mr=map.getContainer().getBoundingClientRect(),SZ0=map.getSize();
+    for(const el of map.getContainer().querySelectorAll('.leaflet-control')){const q=el.getBoundingClientRect();if(q.width)box.push([q.left-mr.left-4,q.top-mr.top-4,q.right-mr.left+4,q.bottom-mr.top+4])}
+    const sb=document.querySelector('aside');if(innerWidth<=760&&sb){const q=sb.getBoundingClientRect();box.push([0,q.top-mr.top,SZ0.x,SZ0.y])}
+    box.push([-1e4,-1e4,4,1e4],[SZ0.x-4,-1e4,1e4,1e4],[-1e4,-1e4,1e4,4],[-1e4,SZ0.y-4,1e4,1e4]);
     if(z<=13){for(const t of (R.towns||[]))put(t.c,t.n,'plc town',t.n.length*10.2,14)}
     if(map.hasLayer(REFL.hydro)){
       /* lakes over half a km² from zoom 11, then rivers along their longest stretch in the county, tilted with the line */
@@ -1372,7 +1388,9 @@ const Drop=L.CircleMarker.extend({
 const VCOL={real:'#3f9a5c',unsure:'#d9a21b',false:'#c4493d'};
 /* every kind is a circle again (Nic, 2026-12-07); set this back to falls and cascades to bring the droplets back */
 const isDrop=d=>false;
-const radOf=d=>(isDrop(d)?4:4.5)+(isDrop(d)?7:8.5)*Math.sqrt(d.score/MAXS);
+/* dots shrink at county zoom so 650 of them don't merge into one blob (Nic, 2026-12-07) */
+const radK=()=>{const z=map.getZoom();return z<=9?.42:z<=10?.5:z<=11?.65:z<=12?.82:1};
+const radOf=d=>((isDrop(d)?4:4.5)+(isDrop(d)?7:8.5)*Math.sqrt(d.score/MAXS))*radK();
 /* type colors at every zoom (Nic, 2026-12-07); under zoom 13 a white edge and no rings keep the county view calm */
 const ZC=13,farOut=()=>map.getZoom()<ZC;
 const markStyle=d=>{const v=(REV[idOf(d)]||{}).v,fc=KIND[d.kind][2];
@@ -1390,7 +1408,7 @@ function mark(d){
 /* outer radius of a mark with its rings, so the selection ring always sits outside them */
 const ringOut=d=>{const v=(REV[idOf(d)]||{}).v;let r=radOf(d)+.6;if(v==='real')r+=3.4;else if(v==='unsure')r+=3;if(d.known)r+=3.2;return r};
 function verdicts(){if(!lgV)return;lgV.clearLayers();
-  for(const d of LV){const v=(REV[idOf(d)]||{}).v,m=marks[d.rank];if(m)m.setStyle(markStyle(d));
+  for(const d of LV){const v=(REV[idOf(d)]||{}).v,m=marks[d.rank];if(m){m.setStyle(markStyle(d));if(d.rank!==lhR)m.setRadius(radOf(d))}
     if(!m||!lg.hasLayer(m)||farOut())continue;
     /* rings outward from the black edge (1.2 wide on the radius), 1 px apart: the review first, then gold for a guidebook entry */
     const R0=[];if(v==='real'||v==='unsure')R0.push({c:VCOL[v],w:v==='real'?2.4:2,da:v==='unsure'?'3 2.5':null});if(d.known)R0.push({c:'#e0a800',w:2.2,da:null});
