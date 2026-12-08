@@ -589,16 +589,6 @@ function labelRoads(){RDL.clearLayers();const z=map.getZoom();if(z<12||!RDF.leng
       boxes.push(c.c);placed++;
       L.marker(map.containerPointToLatLng(c.c),{pane:'roadlbl',interactive:false,keyboard:false,icon:lab(n,'rdl'+(o.t===0?' hw':''),ang)}).addTo(RDL)}}}
 map.on('moveend',loadRoads);map.on('zoomend',()=>{RDL.clearLayers()});loadRoads();
-/* double tap and slide (as in Google Maps): tap, then touch again and drag down to zoom in, up to zoom out (Nic, 2026-12-07) */
-{const mc=map.getContainer();let lastT=0,lastX=0,lastY=0,oz=null;
-  mc.addEventListener('touchstart',e=>{if(e.touches.length!==1){oz=null;return}const t=e.touches[0],now=Date.now();
-    if(now-lastT<300&&Math.hypot(t.clientX-lastX,t.clientY-lastY)<40){const r=mc.getBoundingClientRect(),pt=L.point(lastX-r.left,lastY-r.top);
-      oz={y:t.clientY,z:map.getZoom(),ll:map.containerPointToLatLng(pt),pt,moved:false};map.dragging.disable();e.stopPropagation()}
-    lastT=now;lastX=t.clientX;lastY=t.clientY},{capture:true,passive:true});
-  mc.addEventListener('touchmove',e=>{if(!oz)return;const dy=e.touches[0].clientY-oz.y;if(Math.abs(dy)>8)oz.moved=true;if(!oz.moved)return;e.preventDefault();e.stopPropagation();
-    const z=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),oz.z+dy/110));map.setZoomAround(oz.pt,z,{animate:false})},{capture:true,passive:false});
-  mc.addEventListener('touchend',e=>{if(!oz)return;const was=oz.moved,pt=oz.pt;oz=null;map.dragging.enable();lastT=0;
-    if(was){map.doubleClickZoom.disable();setTimeout(()=>map.doubleClickZoom.enable(),400);const z=Math.round(map.getZoom()*2)/2;if(z!==map.getZoom())map.setZoomAround(pt,z,{animate:false})}},{capture:true});}
 map.attributionControl.addAttribution('Roads: VCGI E911, place names: VCGI geographic names');
 /* peak label: a small triangle on the summit, the name beside it and the height under the name (Nic, 2026-12-07) */
 const labPk=(n,e)=>L.divIcon({className:'lbl plc pk',html:`<span><i>▲</i><b>${esc(n)}</b>${e?`<small>${e.toLocaleString()} ft</small>`:''}</span>`,iconSize:[0,0]});
