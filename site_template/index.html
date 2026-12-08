@@ -1690,8 +1690,8 @@ async function open3D(d){
     /* sweep marker: an accent ball on the bed and the current cross-section draped on the ground */
     const mk=new THREE.Mesh(new THREE.SphereGeometry(Math.max(1.4,half/45),20,14),acc);mk.visible=false;scene.add(mk);let sec=null,secKey='';
     /* the camera follows the scan (Nic, 2026-12-07): it turns around the marker while one shows, around the block center otherwise */
-    const mark=(ll,line)=>{if(!ll){mk.visible=false;V3.fol=null;if(sec)sec.visible=false;return}
-      const [x,y]=P.xy(ll);if(Math.abs(x-cx)>half||Math.abs(y-cy)>half){mk.visible=false;V3.fol=null;return}
+    const mark=(ll,line)=>{if(!ll){mk.visible=false;V3.fol=null;V3.back=1;if(sec)sec.visible=false;return}
+      const [x,y]=P.xy(ll);if(Math.abs(x-cx)>half||Math.abs(y-cy)>half){mk.visible=false;V3.fol=null;V3.back=1;return}
       mk.visible=true;mk.position.set(x-cx,(hAt(x,y)-zmin)*V3.ex+Math.max(1.4,half/45),-(y-cy));V3.fol=new THREE.Vector3(x-cx,(hAt(x,y)-zmin)*V3.ex,-(y-cy));
       const key=line?line.flat().join():'';if(key!==secKey){secKey=key;if(sec){scene.remove(sec);sec.geometry.dispose();sec=null}
         if(line){const [a,b]=line.map(P.xy),pts=[];for(let i=0;i<=48;i++){const px=a[0]+(b[0]-a[0])*i/48,py=a[1]+(b[1]-a[1])*i/48;
@@ -1711,18 +1711,21 @@ async function open3D(d){
     /* turns around the middle of the terrain block (not the spot, which can sit off center), so the distance stays the same all the way round */
     const tgt=new THREE.Vector3(0,(hAt(cx,cy)-zmin)*V3.ex,0);controls.target.copy(tgt);
     /* slow turn until the first drag or scroll */
-    controls.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.autoRotateSpeed=.7;controls.addEventListener('start',()=>{controls.autoRotate=false});
-    const relief=Math.max(...z)-zmin,cf=hudOn()?1.05:1;cam.position.set(tgt.x+half*.55*cf,tgt.y+(Math.max(relief*.7,half*.45)+10)*cf,tgt.z+half*1.05*cf);controls.update();
+    controls.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches;controls.autoRotateSpeed=.7;controls.addEventListener('start',()=>{controls.autoRotate=false;V3.back=0});
+    const relief=Math.max(...z)-zmin,cf=hudOn()?1.05:Math.min(1.8,Math.max(1,.95*H/W));  /* phones: a tall narrow view sees less side to side, so start further back */cam.position.set(tgt.x+half*.55*cf,tgt.y+(Math.max(relief*.7,half*.45)+10)*cf,tgt.z+half*1.05*cf);controls.update();
     Object.assign(V3,{scene,renderer,controls,G:{THREE,tex,mesh,build,bb,zl,T,lls,n,person,mark}});
-    V3.fol=null;const home=cam.position.clone();
+    V3.fol=null;V3.back=0;const home=cam.position.clone();
     V3.reset=()=>{V3.fol=null;controls.target.copy(tgt);cam.position.copy(home);controls.update()};
     const loop=()=>{V3.raf=requestAnimationFrame(loop);
-      const dv=(V3.fol||tgt).clone().sub(controls.target).multiplyScalar(.05);if(dv.lengthSq()>1e-6){controls.target.add(dv);cam.position.add(dv)}  /* glide, camera keeps its offset */
+      const g=V3.fol||(V3.back?tgt:null);  /* glide after the walkthrough marker, or back to the middle once it ends; otherwise leave the view where the reader panned it */
+      if(g){const dv=g.clone().sub(controls.target).multiplyScalar(.05);if(dv.lengthSq()>1e-6){controls.target.add(dv);cam.position.add(dv)}else V3.back=0}
       controls.update();renderer.render(scene,cam)};loop();
     V3.ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});V3.ro.observe(box);
     st.textContent='';ready();
   }catch(e){ready();if(!sig.aborted){console.error(e);st.textContent=navigator.onLine?'Could not build the 3D view: '+(e.message||e):'The 3D view needs a connection.'}}
 }
+/* iOS Safari: keep pinches on the 3D view from zooming the page instead */
+for(const t of ['gesturestart','gesturechange'])$('v3c').addEventListener(t,e=>e.preventDefault(),{passive:false});
 $('v3close').addEventListener('click',()=>hudOn()?hudHide():close3D());
 /* vertical slider removed (Nic, 2026-12-07): the 3D view stays at true scale */
 $('v3tex').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.dataset.t===V3.tex)return;V3.tex=b.dataset.t;
