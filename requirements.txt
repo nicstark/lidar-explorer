@@ -7,3 +7,4 @@ pyproj
 rasterio
 requests
 pysheds
+pillow

@@ -6,8 +6,11 @@
     python run.py tiles [--only r_c ...] [--keep-dem]
     python run.py merge | notch | score | known | site
     python run.py test           # two tiles around Gully Brook, for a quick check
+    add --region vermont to any step for the statewide run (own work_vt/, out_vt/, site_vt/)
 """
-import argparse, json, re, shutil, sys, time
+import argparse, json, os, re, shutil, sys, time
+# --region must reach config before it is imported (it picks the work/out/site folders)
+if "--region" in sys.argv: os.environ["LIDAR_REGION"] = sys.argv[sys.argv.index("--region") + 1]
 import numpy as np, pandas as pd, geopandas as gpd, rasterio
 from shapely import wkt
 from shapely.geometry import box, Point
@@ -1263,8 +1266,10 @@ def step_site():
 
 # ------------------------------------------------------------------ main
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("step"); ap.add_argument("--only", nargs="*"); ap.add_argument("--keep-dem", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("step"); ap.add_argument("--only", nargs="*"); ap.add_argument("--keep-dem", action="store_true"); ap.add_argument("--region", choices=["rutland", "vermont"], default=None)
     a = ap.parse_args()
+    log("region", C.REGION, "->", C.WORK.name, C.OUT.name, C.SITE.name)
+    if a.step == "test" and C.STATE: sys.exit("test is the Gully Brook check and runs on the Rutland setup; drop --region vermont")
     if a.step == "test":
         # two tiles around Gully Brook: checks downloads, routing, detection and the review map end to end
         step_fetch()
