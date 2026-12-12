@@ -3,14 +3,23 @@
 Thresholds were calibrated on the Gully Brook / Bird Mountain pilot (Nov 2026):
 28 of 28 reviewed gorge reaches confirmed real; Gully Brook upper and lower falls found.
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-WORK = ROOT / "work"          # downloads, per-tile outputs (safe to delete and rebuild)
-OUT = ROOT / "out"            # merged results
-SITE = ROOT / "site"          # review map, ready to open or publish
+# Area to run: "rutland" (default) or "vermont" (all 14 counties). Set with `python run.py <step> --region vermont`
+# or the LIDAR_REGION environment variable. Vermont keeps its own work_vt/, out_vt/ and site_vt/, so the Rutland
+# results and the published map are untouched by a statewide run.
+REGION = os.environ.get("LIDAR_REGION", "rutland").strip().lower()
+assert REGION in ("rutland", "vermont"), f"LIDAR_REGION must be rutland or vermont, not {REGION!r}"
+STATE = REGION == "vermont"
+_SFX = "_vt" if STATE else ""
+WORK = ROOT / f"work{_SFX}"   # downloads, per-tile outputs (safe to delete and rebuild)
+OUT = ROOT / f"out{_SFX}"     # merged results
+SITE = ROOT / f"site{_SFX}"   # review map, ready to open or publish
 
 COUNTY = "RUTLAND"
+COUNTY_WHERE = "1=1" if STATE else f"CNTYNAME='{COUNTY}'"   # statewide: the union of all counties is the study area
 CRS = 32145                   # Vermont State Plane (m)
 
 # ---- tiling ----
@@ -19,7 +28,8 @@ BUFFER_M = 1_000              # extra DEM around each core so flow routing and c
 DEM_RES = 1.0                 # m; DEM is pulled at 1 m, routed at 2 m
 BURN_DEPTH_M = 10.0           # VHD streams are lowered this much in a second copy of the coarse DEM (canals/ditches left out)
 BURN_FTYPES = ["StreamRiver", "ArtificialPath", "Connector"]
-COARSE_RES = 10.0            # m; county-wide DEM used only for true drainage area
+COARSE_RES = 20.0 if STATE else 10.0  # m; area-wide DEM used only for true drainage area (20 m statewide keeps
+                                       # flow routing to about 6 GB of memory; 10 m would need 20 GB or more)
 
 # ---- services ----
 DEM_URL = "https://maps.vcgi.vermont.gov/arcgis/rest/services/EGC_services/IMG_VCGI_LIDARDEM_SP_NOCACHE_v1/ImageServer/exportImage"
@@ -29,7 +39,7 @@ ANR_WATER = "https://anrmaps.vermont.gov/arcgis/rest/services/Open_Data/OPENDATA
 ANR_GEO = "https://anrmaps.vermont.gov/arcgis/rest/services/Open_Data/OPENDATA_ANR_GEOLOGIC_SP_NOCACHE_v2/MapServer"
 
 LAYERS = {  # name: (url, where)
-    "county":     (f"{BASEMAP}/22", "CNTYNAME='RUTLAND'"),
+    "county":     (f"{BASEMAP}/22", COUNTY_WHERE),
     "towns":      (f"{BASEMAP}/20", "1=1"),
     "streams":    (f"{VCGI}/FS_VCGI_OPENDATA_Water_VHDCARTO_line_SP_v1/FeatureServer/0", "1=1"),
     "waterbodies": (f"{VCGI}/FS_VCGI_OPENDATA_Water_VHDCARTO_poly_SP_v1/FeatureServer/0", "1=1"),  # lakes, ponds, wide rivers (map only)
@@ -93,7 +103,7 @@ STRAIGHT_BEND = 0.045
 # averaged by month; inverse-distance weighted over the nearest GAUGE_N). Gauges need GAUGE_MIN_YEARS of record. La Chute is
 # the outlet of Lake George, and East Creek at Rutland sits below Chittenden Reservoir (summer flow twice its neighbors'), so
 # their flow is set by the lake or dam rather than by their own drainage.
-GAUGE_BBOX = (-73.45, 43.15, -72.65, 43.95)
+GAUGE_BBOX = (-73.6, 42.6, -71.3, 45.1) if STATE else (-73.45, 43.15, -72.65, 43.95)
 GAUGE_SKIP = ("04279000", "04279001", "04281500")
 GAUGE_MIN_YEARS = 10
 GAUGE_N = 3

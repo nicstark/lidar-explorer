@@ -13,6 +13,16 @@ python run.py test        # 2 tiles around Gully Brook, ~10 min. Do this first.
 python run.py all         # whole county, resumable; ~45 tiles
 ```
 
+### Statewide run (laptop only)
+
+Add `--region vermont` to any step (except `test`) to run all of Vermont. It writes to `work_vt/`, `out_vt/` and `site_vt/` (gitignored), so the Rutland results and the published map stay as they are. The coarse drainage grid is 20 m statewide (about 6 GB of memory; 10 m would need 20 GB or more). About 300 tiles; estimate 15 to 20 hours on the laptop, so run it over a weekend, plugged in, with lid close and sleep set to "Do nothing". Resumable like the county run: rerun the same command after a crash or reboot.
+
+```
+python run.py all --region vermont > vt_run.log 2>&1
+```
+
+Still Rutland-only after a statewide run: the guidebook list (`known_falls.csv`), `places.json`, the gauges skipped as dam-regulated (`GAUGE_SKIP`), and the map template (title, county mask, labels). Thresholds were tuned on Rutland geology; expect more false hits elsewhere until reviews come in.
+
 `run.py all` runs these steps in order; each can be run alone (`python run.py score`):
 
 | step | what it does | output |
@@ -52,18 +62,26 @@ Known server quirks:
 
 Keep it short: candidates by type, how many on public land, the named-feature and guidebook recall results, the rock-unit finding, and anything that failed. Mention the top 10 slot canyons and gorges by town. Don't paste tables he can open himself.
 
+## Cloud sessions (Claude Code on the web)
+
+The SessionStart hook in `.claude/settings.json` installs `requirements.txt` in cloud sessions (about 10 s from wheels; laptop sessions are skipped).
+
+- `work/` and `out/` are gitignored, so a fresh clone has no pipeline results. `score`, `known` and `site` need `out/candidates.gpkg` and fail without it. Full county runs (`all`, `tiles`, `notch`, `rivers`) are laptop jobs: hours long, about 200 MB of DEM per tile, and the container is reclaimed when idle.
+- Map changes: edit `site_template/index.html`, never `site/index.html`. Then run `python run.py site`: it copies the template into `site/index.html` (filling `WEXP`, `TIGHT`, `SHORT` from `config.py`) before it reads `out/`, so in the cloud the copy succeeds and the step then stops on the missing `out/candidates.gpkg`. That error is expected there.
+- Pipeline steps need `maps.vcgi.vermont.gov`, `services1.arcgis.com`, `anrmaps.vermont.gov` and `waterservices.usgs.gov` in the environment's allowed domains. `python run.py test` can run in the cloud if they are.
+- Checking the map in headless Chromium needs the browser hosts in Network above (unpkg, cdnjs, arcgisonline, wikimedia). Without them the page loads with no basemap or Leaflet.
+- Cloud sessions can push only their own `claude/...` branch, so the `gh-pages` force push below won't work from there. Open a PR to `main`; Nic merges, and Pages updates from the laptop or from a Pages workflow.
+
 ## Reviews
 
 Nic rates candidates in the map (Real / False / Unsure, a "what is it" type and a note) and copies them out as a pipe-separated table. Save each pasted batch as a new file in `reviews/` (e.g. `reviews/nic_reviews_2026-12-05.txt`) and rerun `python run.py score site`. Reviews are matched to features by location (within 25 m), so they survive reruns. Each candidate also has a stable ID (`work/ids.csv`, matched by location within 20 m) that stays put when ranks change. Use them to retune thresholds in `config.py` if a pattern shows up, and say what changed and why.
 
 ## Publishing
 
-Source code and the built map live in the public repo `nicstark/lidar-explorer` (created 2026-12-07 so Nic can follow progress). Nic approved (2026-12-07): commit and push there after each finished piece of work, without asking. `gh` is the portable copy in `%LOCALAPPDATA%\gh-cliin\gh.exe`. `site/` is tracked and is the published map: https://nicstark.github.io/lidar-explorer/ (GitHub Pages from the `gh-pages` branch). Nic approved publishing all candidates and parcel owners there (2026-12-07). After `run.py site`, commit `site/` and update Pages with `git subtree split --prefix site -b gh-pages-new && git push -f origin gh-pages-new:gh-pages && git branch -D gh-pages-new`. `work/` and `out/` stay out of the repo.
+Source code and the built map live in the public repo `nicstark/lidar-explorer` (created 2026-12-07 so Nic can follow progress). Nic approved (2026-12-07): commit and push there after each finished piece of work, without asking. On the laptop, `gh` is the portable copy in `%LOCALAPPDATA%\gh-cli\bin\gh.exe`. `site/` is tracked and is the published map: https://nicstark.github.io/lidar-explorer/ (GitHub Pages from the `gh-pages` branch). Nic approved publishing all candidates and parcel owners there (2026-12-07). After `run.py site`, commit `site/` and update Pages with `git subtree split --prefix site -b gh-pages-new && git push -f origin gh-pages-new:gh-pages && git branch -D gh-pages-new`. `work/` and `out/` stay out of the repo.
 
 
-Nic published last night's cave map to GitHub Pages (`nicstark/nicstark.github.io`, folder `st-catherine-caves`). This one would go in `rutland-falls/`. Ask before pushing anything. Before a public push:
-- landowner names (`site/owners.json`, built by `run.py site` from public VCGI grand list parcels) may be published: Nic is not publishing broadly in the current form and struck the earlier rule on 2026-12-03,
-- confirm with Nic whether to publish private-land candidates at all, or only public-land ones. On small streams in Vermont, private land isn't open just because there's a stream; the map's access badges say "unposted custom applies".
+On small streams in Vermont, private land isn't open just because there's a stream; the map's access badges say "unposted custom applies".
 
 ## Design
 

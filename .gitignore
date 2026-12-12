@@ -11,3 +11,7 @@ work/artifact/*
 !work/artifact/*.py
 out/
 test_out/
+# statewide run (run.py --region vermont)
+work_vt/
+out_vt/
+site_vt/
