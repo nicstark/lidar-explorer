@@ -15,7 +15,7 @@ python run.py all         # whole county, resumable; ~45 tiles
 
 ### Statewide run (laptop only)
 
-Add `--region vermont` to any step (except `test`) to run all of Vermont. It writes to `work_vt/`, `out_vt/` and `site_vt/` (gitignored), so the Rutland results and the published map stay as they are. The coarse drainage grid is 20 m statewide (about 6 GB of memory; 10 m would need 20 GB or more). About 300 tiles; estimate 15 to 20 hours on the laptop, so run it over a weekend, plugged in, with lid close and sleep set to "Do nothing". Resumable like the county run: rerun the same command after a crash or reboot.
+Add `--region vermont` to any step (except `test`) to run all of Vermont. It writes to `work_vt/`, `out_vt/` and `site_vt/` (gitignored), so the Rutland results and the published map stay as they are. The coarse drainage grid is 20 m statewide (about 6 GB of memory; 10 m would need 20 GB or more). About 300 tiles; estimate 25 to 35 hours on the Surface Pro 6 (i7-8650U, 16 GB), so run it over a weekend (or two: it resumes), plugged in, with lid close and sleep set to "Do nothing". Resumable like the county run: rerun the same command after a crash or reboot. Run `fetch` then `coarse` alone first (1 to 2 hours) to check the drainage step fits in 16 GB; if it runs out of memory, raise `COARSE_RES` to 30 for Vermont in `config.py`.
 
 ```
 python run.py all --region vermont > vt_run.log 2>&1
